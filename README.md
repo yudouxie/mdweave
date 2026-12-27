@@ -17,7 +17,7 @@
 - **Clean printing**: the table of contents and buttons are hidden automatically
 - **From Markdown Viewer**: 30 themes, dark mode, syntax highlighting, Mermaid diagrams, MathJax formulas, auto reload
 
-The editor interface is currently in Chinese only.
+The interface follows your browser language: Chinese (Simplified or Traditional) in Chinese browsers, English everywhere else.
 
 ## Install
 
@@ -33,7 +33,7 @@ Keep the folder in place: the browser loads the extension from it.
 
 ### Saving to the original file
 
-The first time you click 保存 (Save), choose the original file and grant write permission. This needs the File System Access API, which Brave turns off by default. Enable it at `brave://flags/#file-system-access-api`, or use 另存为 (Save as) to download a copy.
+The first time you click **Save**, choose the original file and grant write permission. This needs the File System Access API, which Brave turns off by default. Enable it at `brave://flags/#file-system-access-api`, or use **Save as** to download a copy.
 
 ## Credits and license
 
@@ -53,6 +53,8 @@ Released under the [MIT License](LICENSE). Third-party components keep their own
 - **分页符**：打印或导出 PDF 时在标题前分页，不会写入 Markdown
 - **打印干净**：自动隐藏目录和按钮
 - **沿用自 Markdown Viewer**：30 个主题、深色模式、代码高亮、Mermaid 图表、MathJax 公式、自动刷新
+
+界面跟随浏览器语言：中文浏览器显示中文（简体或繁体），其他语言显示英文。
 
 ### 安装
 

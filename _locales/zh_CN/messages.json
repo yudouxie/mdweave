@@ -1,0 +1,401 @@
+{
+  "extDescription": {
+    "message": "在浏览器里查看、编辑、重排 Markdown：章节编辑、实时预览、目录拖拽、多种主题、Mermaid、MathJax"
+  },
+  "editSection": {
+    "message": "编辑章节"
+  },
+  "heading": {
+    "message": "标题"
+  },
+  "sectionBody": {
+    "message": "正文（含子标题）"
+  },
+  "h1Tip": {
+    "message": "插入一级标题"
+  },
+  "h2Tip": {
+    "message": "插入二级标题"
+  },
+  "h3Tip": {
+    "message": "插入三级标题"
+  },
+  "bold": {
+    "message": "粗体"
+  },
+  "boldTip": {
+    "message": "加粗 **text**"
+  },
+  "italic": {
+    "message": "斜体"
+  },
+  "italicTip": {
+    "message": "斜体 *text*"
+  },
+  "code": {
+    "message": "代码"
+  },
+  "codeTip": {
+    "message": "行内代码"
+  },
+  "link": {
+    "message": "链接"
+  },
+  "linkTip": {
+    "message": "链接 [text](url)"
+  },
+  "image": {
+    "message": "图片"
+  },
+  "imageTip": {
+    "message": "图片 ![alt](url)"
+  },
+  "list": {
+    "message": "列表"
+  },
+  "listTip": {
+    "message": "无序列表 - item"
+  },
+  "quote": {
+    "message": "引用"
+  },
+  "quoteTip": {
+    "message": "引用 > text"
+  },
+  "codeBlock": {
+    "message": "代码块"
+  },
+  "editorHint": {
+    "message": "实时预览：停止输入 250ms 后自动刷新。分页符仅影响渲染/打印，不写回 Markdown。"
+  },
+  "pageBreak": {
+    "message": "分页符"
+  },
+  "pageBreakOn": {
+    "message": "分页符:已插"
+  },
+  "pageBreakTip": {
+    "message": "在此标题前插入或取消分页符"
+  },
+  "pageBreakMark": {
+    "message": "分页"
+  },
+  "reset": {
+    "message": "重置"
+  },
+  "resetTip": {
+    "message": "恢复到打开编辑框时的状态（包括分页符）"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "sectionNotFound": {
+    "message": "找不到这个标题对应的章节，请刷新页面再试。"
+  },
+  "toc": {
+    "message": "目录"
+  },
+  "tocTip": {
+    "message": "显示或隐藏目录"
+  },
+  "tocMissing": {
+    "message": "目录未启用，请在插件弹窗的“内容”里打开。"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "saveTip": {
+    "message": "写回原文件（首次需要选择该文件并授权）"
+  },
+  "saveAs": {
+    "message": "另存为"
+  },
+  "saveAsTip": {
+    "message": "下载为 Markdown 文件 (.md)"
+  },
+  "saveMismatch": {
+    "message": "“$1” 的内容与打开本页时不一致（选错文件、已被其他程序修改，或不是 UTF-8 编码）。\n\n仍要覆盖它吗？"
+  },
+  "saveFailed": {
+    "message": "保存失败：$1\n\n可以改用“另存为”。"
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "redo": {
+    "message": "重做"
+  },
+  "undoTip": {
+    "message": "撤销拖拽 (Ctrl+Z)"
+  },
+  "redoTip": {
+    "message": "重做拖拽 (Ctrl+Shift+Z)"
+  },
+  "editHeading": {
+    "message": "编辑此章节"
+  },
+  "resizeToc": {
+    "message": "拖动调整目录宽度"
+  },
+  "dropForbidden": {
+    "message": "不可放置"
+  },
+  "dropCancel": {
+    "message": "松开将取消"
+  },
+  "dropMaxLevel": {
+    "message": "最多H$1 (深度+$2)"
+  },
+  "tab_theme": {
+    "message": "主题"
+  },
+  "tab_compiler": {
+    "message": "解析器"
+  },
+  "tab_content": {
+    "message": "内容"
+  },
+  "defaults": {
+    "message": "恢复默认"
+  },
+  "searchOptions": {
+    "message": "搜索选项…"
+  },
+  "clear": {
+    "message": "清除"
+  },
+  "advancedOptions": {
+    "message": "高级选项"
+  },
+  "optionsPreserved": {
+    "message": "所有选项均已保留"
+  },
+  "width_auto": {
+    "message": "自动"
+  },
+  "width_full": {
+    "message": "全宽"
+  },
+  "width_wide": {
+    "message": "很宽"
+  },
+  "width_large": {
+    "message": "较宽"
+  },
+  "width_medium": {
+    "message": "中等"
+  },
+  "width_small": {
+    "message": "较窄"
+  },
+  "width_tiny": {
+    "message": "很窄"
+  },
+  "customThemeOption": {
+    "message": "自定义"
+  },
+  "content_autoreload": {
+    "message": "自动刷新"
+  },
+  "content_autoreload_tip": {
+    "message": "文件变化时自动刷新"
+  },
+  "content_emoji": {
+    "message": "表情"
+  },
+  "content_emoji_tip": {
+    "message": "把 :shortnames: 表情代码转换成 EmojiOne 图片"
+  },
+  "content_toc": {
+    "message": "目录"
+  },
+  "content_toc_tip": {
+    "message": "生成目录"
+  },
+  "content_mathjax": {
+    "message": "数学公式 (MathJax)"
+  },
+  "content_mathjax_tip": {
+    "message": "渲染 MathJax 公式"
+  },
+  "content_mermaid": {
+    "message": "图表 (Mermaid)"
+  },
+  "content_mermaid_tip": {
+    "message": "渲染 Mermaid 图表"
+  },
+  "content_syntax": {
+    "message": "代码高亮"
+  },
+  "content_syntax_tip": {
+    "message": "代码块语法高亮"
+  },
+  "content_edit": {
+    "message": "章节编辑"
+  },
+  "content_edit_tip": {
+    "message": "在目录里编辑章节"
+  },
+  "nav_origins": {
+    "message": "访问来源"
+  },
+  "nav_settings": {
+    "message": "设置"
+  },
+  "nav_help": {
+    "message": "帮助"
+  },
+  "basedOn": {
+    "message": "基于"
+  },
+  "fileAccess": {
+    "message": "文件访问"
+  },
+  "allowAccess": {
+    "message": "允许访问"
+  },
+  "siteAccess": {
+    "message": "网站访问"
+  },
+  "allowAll": {
+    "message": "全部允许"
+  },
+  "urlPlaceholder": {
+    "message": "在此粘贴网址"
+  },
+  "add": {
+    "message": "添加"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "refresh": {
+    "message": "重新授权"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "headerTip": {
+    "message": "开关内容类型检测"
+  },
+  "headerLabel": {
+    "message": "内容类型检测："
+  },
+  "pathTip": {
+    "message": "开关路径匹配"
+  },
+  "pathLabel": {
+    "message": "路径匹配正则："
+  },
+  "themeTitle": {
+    "message": "主题"
+  },
+  "contentTheme": {
+    "message": "正文主题"
+  },
+  "contentWidth": {
+    "message": "正文宽度"
+  },
+  "compilerTitle": {
+    "message": "解析器"
+  },
+  "contentTitle": {
+    "message": "内容"
+  },
+  "extensionIcon": {
+    "message": "插件图标"
+  },
+  "popupOptionsTheme": {
+    "message": "弹窗和设置页"
+  },
+  "customTheme": {
+    "message": "自定义主题"
+  },
+  "colorScheme": {
+    "message": "配色"
+  },
+  "themeTooBig": {
+    "message": "压缩后的主题超过 8KB！"
+  },
+  "scheme_default": {
+    "message": "默认"
+  },
+  "scheme_light": {
+    "message": "浅色"
+  },
+  "scheme_dark": {
+    "message": "深色"
+  },
+  "scheme_auto": {
+    "message": "自动"
+  },
+  "compiler_markdown_it_breaks": {
+    "message": "把段落里的换行转换成 <br>"
+  },
+  "compiler_markdown_it_html": {
+    "message": "允许源码中的 HTML 标签"
+  },
+  "compiler_markdown_it_linkify": {
+    "message": "自动把网址转换成链接"
+  },
+  "compiler_markdown_it_typographer": {
+    "message": "启用部分通用的字符替换和引号美化"
+  },
+  "compiler_markdown_it_xhtmlOut": {
+    "message": "单标签用 / 闭合 (<br />)"
+  },
+  "compiler_markdown_it_abbr": {
+    "message": "缩写 <abbr>\n*[word]: Text"
+  },
+  "compiler_markdown_it_attrs": {
+    "message": "自定义属性\n# header {#id}"
+  },
+  "compiler_markdown_it_cjk": {
+    "message": "忽略中日韩文字之间的换行"
+  },
+  "compiler_markdown_it_deflist": {
+    "message": "定义列表 <dl>\ntitle\n: definition"
+  },
+  "compiler_markdown_it_footnote": {
+    "message": "脚注\nword[^1]\n[^1]: text"
+  },
+  "compiler_markdown_it_ins": {
+    "message": "插入文本 <ins>\n++text++"
+  },
+  "compiler_markdown_it_mark": {
+    "message": "标记文本 <mark>\n==text=="
+  },
+  "compiler_markdown_it_sub": {
+    "message": "下标 <sub>\n~text~"
+  },
+  "compiler_markdown_it_sup": {
+    "message": "上标 <sup>\n^text^"
+  },
+  "compiler_markdown_it_tasklists": {
+    "message": "任务列表\n- [x]\n- [ ]"
+  },
+  "compiler_marked_breaks": {
+    "message": "启用 GFM 换行\n（需要同时开启 gfm 选项）"
+  },
+  "compiler_marked_gfm": {
+    "message": "启用 GFM\n（GitHub 风格的 Markdown）"
+  },
+  "compiler_marked_pedantic": {
+    "message": "不修正原版 Markdown 的\n错误和不良行为"
+  },
+  "compiler_marked_linkify": {
+    "message": "自动把网址转换成链接"
+  },
+  "compiler_marked_smartypants": {
+    "message": "把引号、破折号等\n转换成排版用的标点"
+  },
+  "compiler_remark_breaks": {
+    "message": "把段落里的换行显示为换行"
+  },
+  "compiler_remark_gfm": {
+    "message": "开关 GFM（GitHub 风格的 Markdown）"
+  },
+  "compiler_remark_sanitize": {
+    "message": "禁止渲染 HTML 标签"
+  }
+}

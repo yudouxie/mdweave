@@ -88,7 +88,7 @@ var Custom = () => {
       m('.row',
         m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
           m('span.m-label',
-            'Custom Theme'
+            i18n('customTheme')
           )
         ),
         m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
@@ -102,14 +102,14 @@ var Custom = () => {
             oncreate: oncreate.ripple,
             onclick: events.file
             },
-            !state.theme ? 'Add' : 'Update'
+            !state.theme ? i18n('add') : i18n('update')
           ),
           state.theme &&
           m('button.mdc-button mdc-button--raised m-button', {
             oncreate: oncreate.ripple,
             onclick: events.remove
             },
-            'Remove'
+            i18n('remove')
           ),
         ),
       ),
@@ -117,7 +117,7 @@ var Custom = () => {
       m('.row',
         m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
           m('span.m-label',
-            'Color Scheme'
+            i18n('colorScheme')
           )
         ),
         m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
@@ -127,7 +127,7 @@ var Custom = () => {
             state._colors.map((color) =>
               m('option', {
                 selected: state.color === color,
-              }, color)
+              }, i18n('scheme_' + color))
             )
           )
         ),

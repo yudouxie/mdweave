@@ -1,0 +1,332 @@
+{
+  "extDescription": {
+    "message": "View, edit and reorganize Markdown in the browser: section editor, live preview, drag-and-drop outline, Mermaid, MathJax"
+  },
+  "editSection": {
+    "message": "Edit section"
+  },
+  "heading": {
+    "message": "Heading"
+  },
+  "sectionBody": {
+    "message": "Body (including subheadings)"
+  },
+  "h1Tip": {
+    "message": "Insert level 1 heading"
+  },
+  "h2Tip": {
+    "message": "Insert level 2 heading"
+  },
+  "h3Tip": {
+    "message": "Insert level 3 heading"
+  },
+  "bold": {
+    "message": "Bold"
+  },
+  "boldTip": {
+    "message": "Bold **text**"
+  },
+  "italic": {
+    "message": "Italic"
+  },
+  "italicTip": {
+    "message": "Italic *text*"
+  },
+  "code": {
+    "message": "Code"
+  },
+  "codeTip": {
+    "message": "Inline code"
+  },
+  "link": {
+    "message": "Link"
+  },
+  "linkTip": {
+    "message": "Link [text](url)"
+  },
+  "image": {
+    "message": "Image"
+  },
+  "imageTip": {
+    "message": "Image ![alt](url)"
+  },
+  "list": {
+    "message": "List"
+  },
+  "listTip": {
+    "message": "Bulleted list - item"
+  },
+  "quote": {
+    "message": "Quote"
+  },
+  "quoteTip": {
+    "message": "Quote > text"
+  },
+  "codeBlock": {
+    "message": "Code block"
+  },
+  "editorHint": {
+    "message": "Live preview updates 250 ms after you stop typing. Page breaks only affect display and printing; they are not written to the Markdown."
+  },
+  "pageBreak": {
+    "message": "Page break"
+  },
+  "pageBreakOn": {
+    "message": "Page break: on"
+  },
+  "pageBreakTip": {
+    "message": "Add or remove a page break before this heading"
+  },
+  "pageBreakMark": {
+    "message": "Page break"
+  },
+  "reset": {
+    "message": "Reset"
+  },
+  "resetTip": {
+    "message": "Restore the section to how it was when the editor opened, including page breaks"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "sectionNotFound": {
+    "message": "Cannot find the section for this heading. Try reloading the page."
+  },
+  "toc": {
+    "message": "TOC"
+  },
+  "tocTip": {
+    "message": "Show or hide the table of contents"
+  },
+  "tocMissing": {
+    "message": "The table of contents is off. Turn it on in the extension popup, under Content."
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saveTip": {
+    "message": "Write back to the original file (the first time, choose the file and allow access)"
+  },
+  "saveAs": {
+    "message": "Save as"
+  },
+  "saveAsTip": {
+    "message": "Download as a Markdown file (.md)"
+  },
+  "saveMismatch": {
+    "message": "The contents of \"$1\" do not match what this page loaded. You may have chosen another file, another program may have changed it, or it may not be UTF-8.\n\nOverwrite it anyway?"
+  },
+  "saveFailed": {
+    "message": "Could not save: $1\n\nYou can use \"Save as\" instead."
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "redo": {
+    "message": "Redo"
+  },
+  "undoTip": {
+    "message": "Undo move (Ctrl+Z)"
+  },
+  "redoTip": {
+    "message": "Redo move (Ctrl+Shift+Z)"
+  },
+  "editHeading": {
+    "message": "Edit this section"
+  },
+  "resizeToc": {
+    "message": "Drag to resize the table of contents"
+  },
+  "dropForbidden": {
+    "message": "Cannot drop here"
+  },
+  "dropCancel": {
+    "message": "Release to cancel"
+  },
+  "dropMaxLevel": {
+    "message": "At most H$1 (depth +$2)"
+  },
+  "tab_theme": {
+    "message": "theme"
+  },
+  "tab_compiler": {
+    "message": "compiler"
+  },
+  "tab_content": {
+    "message": "content"
+  },
+  "defaults": {
+    "message": "Defaults"
+  },
+  "searchOptions": {
+    "message": "Search options…"
+  },
+  "clear": {
+    "message": "Clear"
+  },
+  "advancedOptions": {
+    "message": "Advanced Options"
+  },
+  "optionsPreserved": {
+    "message": "All options preserved"
+  },
+  "width_auto": {
+    "message": "auto"
+  },
+  "width_full": {
+    "message": "full"
+  },
+  "width_wide": {
+    "message": "wide"
+  },
+  "width_large": {
+    "message": "large"
+  },
+  "width_medium": {
+    "message": "medium"
+  },
+  "width_small": {
+    "message": "small"
+  },
+  "width_tiny": {
+    "message": "tiny"
+  },
+  "customThemeOption": {
+    "message": "custom"
+  },
+  "content_autoreload": {
+    "message": "autoreload"
+  },
+  "content_autoreload_tip": {
+    "message": "Auto reload on file change"
+  },
+  "content_emoji": {
+    "message": "emoji"
+  },
+  "content_emoji_tip": {
+    "message": "Convert emoji :shortnames: into EmojiOne images"
+  },
+  "content_toc": {
+    "message": "toc"
+  },
+  "content_toc_tip": {
+    "message": "Generate Table of Contents"
+  },
+  "content_mathjax": {
+    "message": "mathjax"
+  },
+  "content_mathjax_tip": {
+    "message": "Render MathJax formulas"
+  },
+  "content_mermaid": {
+    "message": "mermaid"
+  },
+  "content_mermaid_tip": {
+    "message": "Mermaid diagrams"
+  },
+  "content_syntax": {
+    "message": "syntax"
+  },
+  "content_syntax_tip": {
+    "message": "Syntax highlighting for fenced code blocks"
+  },
+  "content_edit": {
+    "message": "edit"
+  },
+  "content_edit_tip": {
+    "message": "Edit sections from the table of contents"
+  },
+  "nav_origins": {
+    "message": "Origins"
+  },
+  "nav_settings": {
+    "message": "Settings"
+  },
+  "nav_help": {
+    "message": "Help"
+  },
+  "basedOn": {
+    "message": "Based on"
+  },
+  "fileAccess": {
+    "message": "File Access"
+  },
+  "allowAccess": {
+    "message": "Allow Access"
+  },
+  "siteAccess": {
+    "message": "Site Access"
+  },
+  "allowAll": {
+    "message": "Allow All"
+  },
+  "urlPlaceholder": {
+    "message": "Copy/paste URL address here"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "update": {
+    "message": "Update"
+  },
+  "headerTip": {
+    "message": "Toggle Header Detection"
+  },
+  "headerLabel": {
+    "message": "Content Type Detection: "
+  },
+  "pathTip": {
+    "message": "Toggle Path Detection"
+  },
+  "pathLabel": {
+    "message": "Path Matching RegExp: "
+  },
+  "themeTitle": {
+    "message": "Theme"
+  },
+  "contentTheme": {
+    "message": "Content Theme"
+  },
+  "contentWidth": {
+    "message": "Content Width"
+  },
+  "compilerTitle": {
+    "message": "Compiler"
+  },
+  "contentTitle": {
+    "message": "Content"
+  },
+  "extensionIcon": {
+    "message": "Extension Icon"
+  },
+  "popupOptionsTheme": {
+    "message": "Popup & Options Page"
+  },
+  "customTheme": {
+    "message": "Custom Theme"
+  },
+  "colorScheme": {
+    "message": "Color Scheme"
+  },
+  "themeTooBig": {
+    "message": "Minified theme exceeded 8KB in size!"
+  },
+  "scheme_default": {
+    "message": "default"
+  },
+  "scheme_light": {
+    "message": "light"
+  },
+  "scheme_dark": {
+    "message": "dark"
+  },
+  "scheme_auto": {
+    "message": "auto"
+  }
+}

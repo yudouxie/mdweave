@@ -1,0 +1,401 @@
+{
+  "extDescription": {
+    "message": "在瀏覽器裡檢視、編輯、重排 Markdown：章節編輯、即時預覽、目錄拖拽、多種主題、Mermaid、MathJax"
+  },
+  "editSection": {
+    "message": "編輯章節"
+  },
+  "heading": {
+    "message": "標題"
+  },
+  "sectionBody": {
+    "message": "正文（含子標題）"
+  },
+  "h1Tip": {
+    "message": "插入一級標題"
+  },
+  "h2Tip": {
+    "message": "插入二級標題"
+  },
+  "h3Tip": {
+    "message": "插入三級標題"
+  },
+  "bold": {
+    "message": "粗體"
+  },
+  "boldTip": {
+    "message": "加粗 **text**"
+  },
+  "italic": {
+    "message": "斜體"
+  },
+  "italicTip": {
+    "message": "斜體 *text*"
+  },
+  "code": {
+    "message": "程式碼"
+  },
+  "codeTip": {
+    "message": "行內程式碼"
+  },
+  "link": {
+    "message": "連結"
+  },
+  "linkTip": {
+    "message": "連結 [text](url)"
+  },
+  "image": {
+    "message": "圖片"
+  },
+  "imageTip": {
+    "message": "圖片 ![alt](url)"
+  },
+  "list": {
+    "message": "列表"
+  },
+  "listTip": {
+    "message": "無序列表 - item"
+  },
+  "quote": {
+    "message": "引用"
+  },
+  "quoteTip": {
+    "message": "引用 > text"
+  },
+  "codeBlock": {
+    "message": "程式碼塊"
+  },
+  "editorHint": {
+    "message": "即時預覽：停止輸入 250ms 後自動重新整理。分頁符僅影響渲染/列印，不寫回 Markdown。"
+  },
+  "pageBreak": {
+    "message": "分頁符"
+  },
+  "pageBreakOn": {
+    "message": "分頁符:已插"
+  },
+  "pageBreakTip": {
+    "message": "在此標題前插入或取消分頁符"
+  },
+  "pageBreakMark": {
+    "message": "分頁"
+  },
+  "reset": {
+    "message": "重置"
+  },
+  "resetTip": {
+    "message": "恢復到開啟編輯框時的狀態（包括分頁符）"
+  },
+  "close": {
+    "message": "關閉"
+  },
+  "sectionNotFound": {
+    "message": "找不到這個標題對應的章節，請重新整理頁面再試。"
+  },
+  "toc": {
+    "message": "目錄"
+  },
+  "tocTip": {
+    "message": "顯示或隱藏目錄"
+  },
+  "tocMissing": {
+    "message": "目錄未啟用，請在外掛彈窗的“內容”裡開啟。"
+  },
+  "save": {
+    "message": "儲存"
+  },
+  "saveTip": {
+    "message": "寫回原檔案（首次需要選擇該檔案並授權）"
+  },
+  "saveAs": {
+    "message": "另存為"
+  },
+  "saveAsTip": {
+    "message": "下載為 Markdown 檔案 (.md)"
+  },
+  "saveMismatch": {
+    "message": "“$1” 的內容與開啟本頁時不一致（選錯檔案、已被其他程式修改，或不是 UTF-8 編碼）。\n\n仍要覆蓋它嗎？"
+  },
+  "saveFailed": {
+    "message": "儲存失敗：$1\n\n可以改用“另存為”。"
+  },
+  "undo": {
+    "message": "撤銷"
+  },
+  "redo": {
+    "message": "重做"
+  },
+  "undoTip": {
+    "message": "撤銷拖拽 (Ctrl+Z)"
+  },
+  "redoTip": {
+    "message": "重做拖拽 (Ctrl+Shift+Z)"
+  },
+  "editHeading": {
+    "message": "編輯此章節"
+  },
+  "resizeToc": {
+    "message": "拖動調整目錄寬度"
+  },
+  "dropForbidden": {
+    "message": "不可放置"
+  },
+  "dropCancel": {
+    "message": "鬆開將取消"
+  },
+  "dropMaxLevel": {
+    "message": "最多H$1 (深度+$2)"
+  },
+  "tab_theme": {
+    "message": "主題"
+  },
+  "tab_compiler": {
+    "message": "解析器"
+  },
+  "tab_content": {
+    "message": "內容"
+  },
+  "defaults": {
+    "message": "恢復預設"
+  },
+  "searchOptions": {
+    "message": "搜尋選項…"
+  },
+  "clear": {
+    "message": "清除"
+  },
+  "advancedOptions": {
+    "message": "進階選項"
+  },
+  "optionsPreserved": {
+    "message": "所有選項均已保留"
+  },
+  "width_auto": {
+    "message": "自動"
+  },
+  "width_full": {
+    "message": "全寬"
+  },
+  "width_wide": {
+    "message": "很寬"
+  },
+  "width_large": {
+    "message": "較寬"
+  },
+  "width_medium": {
+    "message": "中等"
+  },
+  "width_small": {
+    "message": "較窄"
+  },
+  "width_tiny": {
+    "message": "很窄"
+  },
+  "customThemeOption": {
+    "message": "自定義"
+  },
+  "content_autoreload": {
+    "message": "自動重新整理"
+  },
+  "content_autoreload_tip": {
+    "message": "檔案變化時自動重新整理"
+  },
+  "content_emoji": {
+    "message": "表情"
+  },
+  "content_emoji_tip": {
+    "message": "把 :shortnames: 表情程式碼轉換成 EmojiOne 圖片"
+  },
+  "content_toc": {
+    "message": "目錄"
+  },
+  "content_toc_tip": {
+    "message": "生成目錄"
+  },
+  "content_mathjax": {
+    "message": "數學公式 (MathJax)"
+  },
+  "content_mathjax_tip": {
+    "message": "渲染 MathJax 公式"
+  },
+  "content_mermaid": {
+    "message": "圖表 (Mermaid)"
+  },
+  "content_mermaid_tip": {
+    "message": "渲染 Mermaid 圖表"
+  },
+  "content_syntax": {
+    "message": "程式碼高亮"
+  },
+  "content_syntax_tip": {
+    "message": "程式碼塊語法高亮"
+  },
+  "content_edit": {
+    "message": "章節編輯"
+  },
+  "content_edit_tip": {
+    "message": "在目錄裡編輯章節"
+  },
+  "nav_origins": {
+    "message": "訪問來源"
+  },
+  "nav_settings": {
+    "message": "設定"
+  },
+  "nav_help": {
+    "message": "幫助"
+  },
+  "basedOn": {
+    "message": "基於"
+  },
+  "fileAccess": {
+    "message": "檔案訪問"
+  },
+  "allowAccess": {
+    "message": "允許訪問"
+  },
+  "siteAccess": {
+    "message": "網站訪問"
+  },
+  "allowAll": {
+    "message": "全部允許"
+  },
+  "urlPlaceholder": {
+    "message": "在此貼上網址"
+  },
+  "add": {
+    "message": "新增"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "refresh": {
+    "message": "重新授權"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "headerTip": {
+    "message": "開關內容型別檢測"
+  },
+  "headerLabel": {
+    "message": "內容型別檢測："
+  },
+  "pathTip": {
+    "message": "開關路徑匹配"
+  },
+  "pathLabel": {
+    "message": "路徑匹配正則："
+  },
+  "themeTitle": {
+    "message": "主題"
+  },
+  "contentTheme": {
+    "message": "正文主題"
+  },
+  "contentWidth": {
+    "message": "正文寬度"
+  },
+  "compilerTitle": {
+    "message": "解析器"
+  },
+  "contentTitle": {
+    "message": "內容"
+  },
+  "extensionIcon": {
+    "message": "外掛圖示"
+  },
+  "popupOptionsTheme": {
+    "message": "彈窗和設定頁"
+  },
+  "customTheme": {
+    "message": "自定義主題"
+  },
+  "colorScheme": {
+    "message": "配色"
+  },
+  "themeTooBig": {
+    "message": "壓縮後的主題超過 8KB！"
+  },
+  "scheme_default": {
+    "message": "預設"
+  },
+  "scheme_light": {
+    "message": "淺色"
+  },
+  "scheme_dark": {
+    "message": "深色"
+  },
+  "scheme_auto": {
+    "message": "自動"
+  },
+  "compiler_markdown_it_breaks": {
+    "message": "把段落裡的換行轉換成 <br>"
+  },
+  "compiler_markdown_it_html": {
+    "message": "允許原始碼中的 HTML 標籤"
+  },
+  "compiler_markdown_it_linkify": {
+    "message": "自動把網址轉換成連結"
+  },
+  "compiler_markdown_it_typographer": {
+    "message": "啟用部分通用的字元替換和引號美化"
+  },
+  "compiler_markdown_it_xhtmlOut": {
+    "message": "單標籤用 / 閉合 (<br />)"
+  },
+  "compiler_markdown_it_abbr": {
+    "message": "縮寫 <abbr>\n*[word]: Text"
+  },
+  "compiler_markdown_it_attrs": {
+    "message": "自定義屬性\n# header {#id}"
+  },
+  "compiler_markdown_it_cjk": {
+    "message": "忽略中日韓文字之間的換行"
+  },
+  "compiler_markdown_it_deflist": {
+    "message": "定義列表 <dl>\ntitle\n: definition"
+  },
+  "compiler_markdown_it_footnote": {
+    "message": "腳註\nword[^1]\n[^1]: text"
+  },
+  "compiler_markdown_it_ins": {
+    "message": "插入文本 <ins>\n++text++"
+  },
+  "compiler_markdown_it_mark": {
+    "message": "標記文本 <mark>\n==text=="
+  },
+  "compiler_markdown_it_sub": {
+    "message": "下標 <sub>\n~text~"
+  },
+  "compiler_markdown_it_sup": {
+    "message": "上標 <sup>\n^text^"
+  },
+  "compiler_markdown_it_tasklists": {
+    "message": "任務列表\n- [x]\n- [ ]"
+  },
+  "compiler_marked_breaks": {
+    "message": "啟用 GFM 換行\n（需要同時開啟 gfm 選項）"
+  },
+  "compiler_marked_gfm": {
+    "message": "啟用 GFM\n（GitHub 風格的 Markdown）"
+  },
+  "compiler_marked_pedantic": {
+    "message": "不修正原版 Markdown 的\n錯誤和不良行為"
+  },
+  "compiler_marked_linkify": {
+    "message": "自動把網址轉換成連結"
+  },
+  "compiler_marked_smartypants": {
+    "message": "把引號、破折號等\n轉換成排版用的標點"
+  },
+  "compiler_remark_breaks": {
+    "message": "把段落裡的換行顯示為換行"
+  },
+  "compiler_remark_gfm": {
+    "message": "開關 GFM（GitHub 風格的 Markdown）"
+  },
+  "compiler_remark_sanitize": {
+    "message": "禁止渲染 HTML 標籤"
+  }
+}

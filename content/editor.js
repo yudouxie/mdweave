@@ -248,7 +248,7 @@
 
     const { idx, sec, sectionIndex } = resolveSectionByTocEntryIndex(tocEntryIndex)
     if (!sec) {
-      alert('Cannot locate section for this TOC item. Try reloading or check headings.')
+      alert(i18n('sectionNotFound'))
       return
     }
 
@@ -284,43 +284,43 @@
     el.className = 'mv-editor'
     el.innerHTML = `
       <div class="mv-editor-header">
-        <div class="mv-editor-title">编辑章节</div>
+        <div class="mv-editor-title">${i18n('editSection')}</div>
         <div class="mv-editor-actions">
-          <button class="mv-close-x" title="Close">×</button>
+          <button class="mv-close-x" title="${i18n('close')}">×</button>
         </div>
       </div>
       <div class="mv-editor-body">
         <div class="mv-field">
-          <label class="mv-label">标题</label>
+          <label class="mv-label">${i18n('heading')}</label>
           <textarea class="mv-editor-titletext" rows="1"></textarea>
         </div>
 
         <div class="mv-field">
-          <label class="mv-label">正文（含子标题）</label>
+          <label class="mv-label">${i18n('sectionBody')}</label>
           <div class="mv-md-toolbar">
-            <button class="mv-md-btn" data-md="h1" title="插入一级标题">H1</button>
-            <button class="mv-md-btn" data-md="h2" title="插入二级标题">H2</button>
-            <button class="mv-md-btn" data-md="h3" title="插入三级标题">H3</button>
-            <button class="mv-md-btn" data-md="bold" title="加粗 **text**">粗体</button>
-            <button class="mv-md-btn" data-md="italic" title="斜体 *text*">斜体</button>
-            <button class="mv-md-btn" data-md="code" title="行内代码">代码</button>
-            <button class="mv-md-btn" data-md="link" title="链接 [text](url)">链接</button>
-            <button class="mv-md-btn" data-md="image" title="图片 ![alt](url)">图片</button>
-            <button class="mv-md-btn" data-md="list" title="无序列表 - item">列表</button>
-            <button class="mv-md-btn" data-md="quote" title="引用 > text">引用</button>
-            <button class="mv-md-btn" data-md="codeblock" title="代码块">代码块</button>
+            <button class="mv-md-btn" data-md="h1" title="${i18n('h1Tip')}">H1</button>
+            <button class="mv-md-btn" data-md="h2" title="${i18n('h2Tip')}">H2</button>
+            <button class="mv-md-btn" data-md="h3" title="${i18n('h3Tip')}">H3</button>
+            <button class="mv-md-btn" data-md="bold" title="${i18n('boldTip')}">${i18n('bold')}</button>
+            <button class="mv-md-btn" data-md="italic" title="${i18n('italicTip')}">${i18n('italic')}</button>
+            <button class="mv-md-btn" data-md="code" title="${i18n('codeTip')}">${i18n('code')}</button>
+            <button class="mv-md-btn" data-md="link" title="${i18n('linkTip')}">${i18n('link')}</button>
+            <button class="mv-md-btn" data-md="image" title="${i18n('imageTip')}">${i18n('image')}</button>
+            <button class="mv-md-btn" data-md="list" title="${i18n('listTip')}">${i18n('list')}</button>
+            <button class="mv-md-btn" data-md="quote" title="${i18n('quoteTip')}">${i18n('quote')}</button>
+            <button class="mv-md-btn" data-md="codeblock" title="${i18n('codeBlock')}">${i18n('codeBlock')}</button>
           </div>
           <textarea class="mv-editor-bodytext" rows="14"></textarea>
         </div>
 
         <div class="mv-editor-hint">
-          实时预览：停止输入 250ms 后自动刷新。分页符仅影响渲染/打印，不写回 Markdown。
+          ${i18n('editorHint')}
         </div>
       </div>
       <div class="mv-editor-footer">
-        <button class="mv-btn mv-btn-pagebreak" title="Toggle page-break before this heading">📄 分页符</button>
-        <button class="mv-btn mv-btn-reset" title="Reset to state when editor opened (includes page breaks)">重置</button>
-        <button class="mv-btn mv-btn-close" title="Close">关闭</button>
+        <button class="mv-btn mv-btn-pagebreak" title="${i18n('pageBreakTip')}">📄 ${i18n('pageBreak')}</button>
+        <button class="mv-btn mv-btn-reset" title="${i18n('resetTip')}">${i18n('reset')}</button>
+        <button class="mv-btn mv-btn-close" title="${i18n('close')}">${i18n('close')}</button>
       </div>
     `
     document.body.appendChild(el)
@@ -457,7 +457,7 @@
     if (!btn) return
     const api = pbAPI()
     const on = api && api.has && editorState.headingId ? api.has(editorState.headingId) : false
-    btn.textContent = on ? '📄 分页符:已插' : '📄 分页符'
+    btn.textContent = '📄 ' + i18n(on ? 'pageBreakOn' : 'pageBreak')
     if (on) {
       btn.classList.add('mv-on')
     } else {

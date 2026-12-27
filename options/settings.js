@@ -48,7 +48,7 @@ var Settings = () => {
     m('.row',
       m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
         m('span.m-label',
-          'Extension Icon'
+          i18n('extensionIcon')
         )
       ),
       m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
@@ -56,7 +56,7 @@ var Settings = () => {
           onchange: events.icon
           },
           state._icons.map((icon) =>
-            m('option', {selected: state.icon === icon}, icon)
+            m('option', {selected: state.icon === icon}, i18n('scheme_' + icon))
           )
         )
       ),
@@ -64,7 +64,7 @@ var Settings = () => {
     m('.row',
       m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
         m('span.m-label',
-          'Popup & Options Page'
+          i18n('popupOptionsTheme')
         )
       ),
       m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
@@ -72,7 +72,7 @@ var Settings = () => {
           onchange: events.theme
           },
           state._themes.map((theme) =>
-            m('option', {selected: state.theme === theme}, theme)
+            m('option', {selected: state.theme === theme}, i18n('scheme_' + theme))
           )
         )
       ),

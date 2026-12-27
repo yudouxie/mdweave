@@ -560,7 +560,7 @@ body._resizing-toc * {
 }
 
 .mv-page-break::before {
-  content: '📄 分页';
+  content: attr(data-label);
   position: absolute;
   left: 0;
   top: -10px;

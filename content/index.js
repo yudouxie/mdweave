@@ -113,6 +113,7 @@ function applyPageBreaks () {
     var div = document.createElement('div')
     div.className = 'mv-page-break mv-visible'  // 永远添加 mv-visible 类
     div.setAttribute('data-break', id)
+    div.setAttribute('data-label', '📄 ' + i18n('pageBreakMark'))
     h.parentNode.insertBefore(div, h)
   }
 }
@@ -129,7 +130,7 @@ function applyTocStateToDom () {
 
   var btn = document.getElementById('mv-toc-toggle')
   if (btn) {
-    btn.textContent = open ? '✕ TOC' : '☰ TOC'
+    btn.textContent = (open ? '✕ ' : '☰ ') + i18n('toc')
     btn.style.background = open ? '#555' : '#333'
   }
 }
@@ -142,8 +143,8 @@ function buildTocHtmlWithToolbar (tocHtml) {
   var toolbar = ''
   toolbar += '<div id="mv-toc-toolbar" class="mv-toc-toolbar" style="display:none">'
   toolbar +=   '<div class="mv-toc-toolbar-inner">'
-  toolbar +=     '<button id="mv-toc-undo" class="mv-toc-btn" type="button" disabled>撤销</button>'
-  toolbar +=     '<button id="mv-toc-redo" class="mv-toc-btn" type="button" disabled>重做</button>'
+  toolbar +=     '<button id="mv-toc-undo" class="mv-toc-btn" type="button" disabled>' + i18n('undo') + '</button>'
+  toolbar +=     '<button id="mv-toc-redo" class="mv-toc-btn" type="button" disabled>' + i18n('redo') + '</button>'
   toolbar +=   '</div>'
   toolbar += '</div>'
   return toolbar + (tocHtml || '')
@@ -307,7 +308,7 @@ async function saveInPlace () {
     var original = new TextDecoder('utf-8', { ignoreBOM: true })
       .decode(await (await handle.getFile()).arrayBuffer())
     if (toLF(original) !== toLF(state.diskMarkdown) &&
-        !confirm('“' + handle.name + '” 的内容与打开本页时不一致（选错文件、已被其他程序修改，或不是 UTF-8 编码）。\n\n仍要覆盖它吗？')) return
+        !confirm(i18n('saveMismatch', [handle.name]))) return
 
     // 保留原文件的 BOM 和换行符
     var out = toLF(md)
@@ -325,7 +326,7 @@ async function saveInPlace () {
   } catch (err) {
     if (err && err.name === 'AbortError') return   // 用户取消
     console.error(err)
-    alert('保存失败：' + (err && err.message || err) + '\n\n可以改用“另存为”。')
+    alert(i18n('saveFailed', [String(err && err.message || err)]))
   }
 }
 
@@ -479,8 +480,8 @@ function initFloatingButtons() {
     if (!document.getElementById('mv-toc-toggle')) {
       var btn = document.createElement('button')
       btn.id = 'mv-toc-toggle'
-      btn.textContent = '☰ TOC'
-      btn.title = 'Toggle Table of Contents'
+      btn.textContent = '☰ ' + i18n('toc')
+      btn.title = i18n('tocTip')
       Object.assign(btn.style, {
         position: 'fixed',
         bottom: '20px',
@@ -508,7 +509,7 @@ function initFloatingButtons() {
         var tocEl = document.getElementById('_toc')
         if (!tocEl) {
           console.error('TOC element not found')
-          alert('TOC not available. Please enable "Table of contents" in extension options.')
+          alert(i18n('tocMissing'))
           return
         }
         
@@ -528,8 +529,8 @@ function initFloatingButtons() {
     if (!document.getElementById('mv-saveas')) {
       var saveBtn = document.createElement('button')
       saveBtn.id = 'mv-saveas'
-      saveBtn.textContent = '另存为'
-      saveBtn.title = 'Download Markdown (.md)'
+      saveBtn.textContent = i18n('saveAs')
+      saveBtn.title = i18n('saveAsTip')
       Object.assign(saveBtn.style, {
         position: 'fixed',
         bottom: '60px',
@@ -566,8 +567,8 @@ function initFloatingButtons() {
     if (canSaveInPlace() && !document.getElementById('mv-save')) {
       var writeBtn = document.createElement('button')
       writeBtn.id = 'mv-save'
-      writeBtn.textContent = '保存'
-      writeBtn.title = '写回原文件（首次需要选择该文件并授权）'
+      writeBtn.textContent = i18n('save')
+      writeBtn.title = i18n('saveTip')
       writeBtn.style.cssText = document.getElementById('mv-saveas').style.cssText
       writeBtn.style.bottom = '100px'
       writeBtn.onclick = saveInPlace
@@ -578,8 +579,8 @@ function initFloatingButtons() {
     if (!document.getElementById('mv-undo')) {
       var undoBtn = document.createElement('button')
       undoBtn.id = 'mv-undo'
-      undoBtn.textContent = '↩ 撤销'
-      undoBtn.title = '撤销拖拽 (Ctrl+Z)'
+      undoBtn.textContent = '↩ ' + i18n('undo')
+      undoBtn.title = i18n('undoTip')
       Object.assign(undoBtn.style, {
         position: 'fixed',
         bottom: canSaveInPlace() ? '140px' : '100px',
@@ -614,8 +615,8 @@ function initFloatingButtons() {
     if (!document.getElementById('mv-redo')) {
       var redoBtn = document.createElement('button')
       redoBtn.id = 'mv-redo'
-      redoBtn.textContent = '↪ 重做'
-      redoBtn.title = '重做拖拽 (Ctrl+Shift+Z)'
+      redoBtn.textContent = '↪ ' + i18n('redo')
+      redoBtn.title = i18n('redoTip')
       Object.assign(redoBtn.style, {
         position: 'fixed',
         bottom: canSaveInPlace() ? '180px' : '140px',
@@ -869,7 +870,7 @@ var toc = (function () {
           var actualIndent = Math.max(indentPx, minIndent)
 
           var editBtn = (state.editEnabled && window.MVEditor)
-            ? '<button class="mv-toc-edit" title="编辑此标题" data-heading-id="' + escapeHtmlAttr(id) +
+            ? '<button class="mv-toc-edit" title="' + i18n('editHeading') + '" data-heading-id="' + escapeHtmlAttr(id) +
               '" data-heading-level="' + lv + '" data-heading-title="' + escapeHtmlAttr(plainTitle) + '">✏️</button>'
             : ''
 
@@ -902,7 +903,7 @@ function createTocResizeBar () {
 
   var resizer = document.createElement('div')
   resizer.id = 'mv-toc-resizer'
-  resizer.title = '拖动调整TOC宽度'
+  resizer.title = i18n('resizeToc')
   tocEl.appendChild(resizer)
 
   var startX = 0

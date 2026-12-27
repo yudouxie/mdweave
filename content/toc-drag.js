@@ -194,7 +194,7 @@
 
     if (forbidden) {
       targetEl.classList.add('mv-drop-forbidden')
-      targetEl.setAttribute('data-forbidden-reason', forbiddenReason || '不可放置')
+      targetEl.setAttribute('data-forbidden-reason', forbiddenReason || i18n('dropForbidden'))
       document.body.style.cursor = 'not-allowed'
     } else {
       document.body.style.cursor = 'grabbing'
@@ -286,7 +286,7 @@
         if (snapInfo) {
           showDropIndicator(snapInfo.element, snapInfo.position,
             getTargetDepth(snapInfo.element, snapInfo.position, clientX),
-            true, '松开将取消')
+            true, i18n('dropCancel'))
           dragState.currentTargetEl = null
           dragState.currentTargetPosition = null
           dragState.currentTargetDepth = 0
@@ -308,7 +308,7 @@
     var blockMaxLevel = getBlockMaxDepth(dragState.draggedBlock)
     var blockMinLevel = parseInt(dragState.draggedBlock[0].getAttribute('data-level'), 10)
     var blockDepth = blockMaxLevel - blockMinLevel
-    var forbiddenReason = '最多H' + (6 - blockDepth) + ' (深度+' + blockDepth + ')'
+    var forbiddenReason = i18n('dropMaxLevel', [String(6 - blockDepth), String(blockDepth)])
 
     showDropIndicator(dropInfo.element, dropInfo.position, targetDepth, !allowed, forbiddenReason)
   }

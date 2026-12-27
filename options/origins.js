@@ -146,7 +146,7 @@ var Origins = () => {
       // file access
       m('.row',
         m('.col-xxl-10.col-xl-10.col-lg-9.col-md-8.col-sm-12',
-          m('h3', 'File Access'),
+          m('h3', i18n('fileAccess')),
         ),
         m('.col-xxl-2.col-xl-2.col-lg-3.col-md-4.col-sm-12',
           // file access is disabled
@@ -155,7 +155,7 @@ var Origins = () => {
             oncreate: oncreate.ripple,
             onclick: events.file
             },
-            'Allow Access'
+            i18n('allowAccess')
           )
         ),
       ),
@@ -166,7 +166,7 @@ var Origins = () => {
       // site access
       m('.row',
         m('.col-xxl-10.col-xl-10.col-lg-10.col-md-9.col-sm-8',
-          m('h3', 'Site Access'),
+          m('h3', i18n('siteAccess')),
         ),
         (!Object.keys(state.origins).includes('*://*') || null) &&
         m('.col-xxl-2.col-xl-2.col-lg-2.col-md-3.col-sm-4',
@@ -174,7 +174,7 @@ var Origins = () => {
             oncreate: oncreate.ripple,
             onclick: events.add(true)
             },
-            'Allow All'
+            i18n('allowAll')
           ),
         ),
       ),
@@ -190,7 +190,7 @@ var Origins = () => {
                 type: 'text',
                 value: state.host,
                 onchange: events.host,
-                placeholder: 'Copy/paste URL address here'
+                placeholder: i18n('urlPlaceholder')
               }),
               m('.mdc-line-ripple')
             ),
@@ -200,7 +200,7 @@ var Origins = () => {
               oncreate: oncreate.ripple,
               onclick: events.add()
               },
-              'Add'
+              i18n('add')
             ),
           )
         )
@@ -225,7 +225,7 @@ var Origins = () => {
             oncreate: oncreate.ripple,
             onclick: events.remove(origin)
             },
-            'Remove'
+            i18n('remove')
           ),
           // refresh
           (!state.permissions[origin] || null) &&
@@ -233,7 +233,7 @@ var Origins = () => {
             oncreate: oncreate.ripple,
             onclick: events.refresh(origin)
             },
-            'Refresh'
+            i18n('refresh')
           )
         )
       ),
@@ -243,7 +243,7 @@ var Origins = () => {
           m('.overflow',
             m('label.mdc-switch m-switch', {
               onupdate: onupdate.header,
-              title: 'Toggle Header Detection'
+              title: i18n('headerTip')
               },
               m('input.mdc-switch__native-control', {
                 type: 'checkbox',
@@ -252,7 +252,7 @@ var Origins = () => {
               }),
               m('.mdc-switch__background', m('.mdc-switch__knob')),
               m('span.mdc-switch-label',
-                'Content Type Detection: ',
+                i18n('headerLabel'),
                 m('span', 'text/markdown'),
                 ', ',
                 m('span', 'text/x-markdown'),
@@ -269,7 +269,7 @@ var Origins = () => {
           m('.overflow',
             m('label.mdc-switch m-switch', {
               onupdate: onupdate.path,
-              title: 'Toggle Path Detection'
+              title: i18n('pathTip')
               },
               m('input.mdc-switch__native-control', {
                 type: 'checkbox',
@@ -278,7 +278,7 @@ var Origins = () => {
               }),
               m('.mdc-switch__background', m('.mdc-switch__knob')),
               m('span.mdc-switch-label',
-                'Path Matching RegExp: '
+                i18n('pathLabel')
               )
             ),
             m('.mdc-text-field m-textfield', {

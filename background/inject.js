@@ -56,6 +56,8 @@ md.inject = ({storage: {state}}) => (id) => {
         '/vendor/mathjax/tex-mml-chtml.js'
       ],
 
+      '/content/i18n.js',
+
       // ⭐ 新增：编辑模块必须在 index.js 之前
       '/content/editor.js',
       '/content/toc-drag.js',

@@ -57,14 +57,11 @@ var Popup = () => {
     description: {
       themes: {},
       compiler: {},
-      content: {
-        autoreload: 'Auto reload on file change',
-        emoji: 'Convert emoji :shortnames: into EmojiOne images',
-        toc: 'Generate Table of Contents',
-        mathjax: 'Render MathJax formulas',
-        mermaid: 'Mermaid diagrams',
-        syntax: 'Syntax highlighting for fenced code blocks',
-      }
+      // 键名即选项名，文字见 _locales 的 content_*
+      content: Object.fromEntries(
+        ['autoreload', 'emoji', 'toc', 'mathjax', 'mermaid', 'syntax', 'edit']
+          .map((key) => [key, i18n('content_' + key + '_tip')])
+      ),
     },
     settings: {},
 
@@ -170,7 +167,10 @@ var Popup = () => {
     state.raw = res.raw
     state.tab = localStorage.getItem('tab') || 'theme'
     state.compilers = res.compilers
-    state.description.compiler = res.description
+    state.description.compiler = Object.fromEntries(
+      Object.entries(res.description).map(([key, text]) =>
+        [key, i18n(`compiler_${res.compiler.replace(/-/g, '_')}_${key}`, [], text)])
+    )
 
     state.settings = res.settings
     document.querySelector('body').classList.add(state.settings.theme)
@@ -223,14 +223,14 @@ var Popup = () => {
       m('div.m-filter-row',
         m('input.m-filter-input', {
           type: 'text',
-          placeholder: 'Search options…',
+          placeholder: i18n('searchOptions'),
           value: state.filter[which],
           oninput: events.filter(which),
         }),
         m('button.m-filter-clear', {
           onclick: events.clearFilter(which),
           disabled: !state.filter[which],
-          title: 'Clear'
+          title: i18n('clear')
         }, '×')
       ),
       m('div.m-filter-meta',
@@ -251,7 +251,7 @@ var Popup = () => {
         m('button.mdc-button mdc-button--raised m-button', {
           oncreate: oncreate.ripple,
           onclick: events.defaults
-        }, 'Defaults')
+        }, i18n('defaults'))
       ),
 
       // tabs
@@ -260,7 +260,7 @@ var Popup = () => {
         onclick: events.tab
       },
         state.tabs.map((tab) =>
-          m('a.mdc-tab', { href: '#tab-' + tab }, tab)
+          m('a.mdc-tab', { href: '#tab-' + tab }, i18n('tab_' + tab))
         ),
         m('span.mdc-tab-bar__indicator')
       ),
@@ -270,11 +270,11 @@ var Popup = () => {
         // theme
         m('.m-panel', { class: state.tab === 'theme' ? 'is-active' : '' },
           m('select.mdc-elevation--z2 m-select', { onchange: events.theme },
-            state._themes.map((theme) => m('option', { selected: state.theme === theme }, theme))
+            state._themes.map((theme) => m('option', { selected: state.theme === theme }, theme === 'custom' ? i18n('customThemeOption') : theme))
           ),
           m('select.mdc-elevation--z2 m-select', { onchange: events.themes },
             state._width.map((width) =>
-              m('option', { selected: state.themes.width === width }, width)
+              m('option', { selected: state.themes.width === width }, i18n('width_' + width))
             )
           ),
         ),
@@ -318,7 +318,7 @@ var Popup = () => {
         m('.m-panel', { class: state.tab === 'content' ? 'is-active' : '' },
           (() => {
             const keysAll = Object.keys(state.content)
-            const keysShown = keysAll.filter((k) => matchFilter(k, state.description.content[k], state.filter.content))
+            const keysShown = keysAll.filter((k) => matchFilter(k + ' ' + i18n('content_' + k), state.description.content[k], state.filter.content))
 
             return [
               renderFilter('content', keysShown.length, keysAll.length),
@@ -335,7 +335,7 @@ var Popup = () => {
                       onchange: events.content
                     }),
                     m('.mdc-switch__background', m('.mdc-switch__knob')),
-                    m('span.mdc-switch-label', key)
+                    m('span.mdc-switch-label', i18n('content_' + key, [], key))
                   )
                 )
               )
@@ -346,37 +346,37 @@ var Popup = () => {
 
       // footer (replaces big Advanced button)
       m('.m-footer',
-        m('a.m-footer-link', { href: '#', onclick: (e) => { e.preventDefault(); events.advanced() } }, 'Advanced Options'),
+        m('a.m-footer-link', { href: '#', onclick: (e) => { e.preventDefault(); events.advanced() } }, i18n('advancedOptions')),
         m('span.m-footer-dot', '•'),
-        m('span.m-footer-hint', 'All options preserved')
+        m('span.m-footer-hint', i18n('optionsPreserved'))
       )
     )
 
   var options = () =>
     m('.row m-settings hidden',
       m('.col-xxl-4.col-xl-4.col-lg-6.col-md-6.col-sm-12',
-        m('h3', 'Theme'),
+        m('h3', i18n('themeTitle')),
         m('.bs-callout m-theme',
           m('.row',
             m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
-              m('span.m-label', 'Content Theme')
+              m('span.m-label', i18n('contentTheme'))
             ),
             m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
               m('select.mdc-elevation--z2 m-select', { onchange: events.theme },
                 state._themes.map((theme) =>
-                  m('option', {selected: state.theme === theme}, theme)
+                  m('option', {selected: state.theme === theme}, theme === 'custom' ? i18n('customThemeOption') : theme)
                 )
               )
             ),
           ),
           m('.row',
             m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
-              m('span.m-label', 'Content Width')
+              m('span.m-label', i18n('contentWidth'))
             ),
             m('.col-xxl-6.col-xl-6.col-lg-6.col-md-6.col-sm-12',
               m('select.mdc-elevation--z2 m-select', { onchange: events.themes },
                 state._width.map((width) =>
-                  m('option', { selected: state.themes.width === width }, width)
+                  m('option', { selected: state.themes.width === width }, i18n('width_' + width))
                 )
               )
             ),
@@ -388,7 +388,7 @@ var Popup = () => {
       ),
 
       m('.col-xxl-4.col-xl-4.col-lg-6.col-md-6.col-sm-12',
-        m('h3', 'Compiler'),
+        m('h3', i18n('compilerTitle')),
         m('.bs-callout m-compiler',
           m('select.mdc-elevation--z2 m-select', { onchange: events.compiler.name },
             state.compilers.map((name) =>
@@ -422,7 +422,7 @@ var Popup = () => {
       ),
 
       m('.col-xxl-4.col-xl-4.col-lg-6.col-md-6.col-sm-12',
-        m('h3', 'Content'),
+        m('h3', i18n('contentTitle')),
         m('.bs-callout m-content',
           m('.scroll',
             Object.keys(state.content).map((key) =>
@@ -437,7 +437,7 @@ var Popup = () => {
                   onchange: events.content
                 }),
                 m('.mdc-switch__background', m('.mdc-switch__knob')),
-                m('span.mdc-switch-label', key)
+                m('span.mdc-switch-label', i18n('content_' + key, [], key))
               )
             )
           )

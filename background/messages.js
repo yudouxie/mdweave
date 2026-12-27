@@ -155,7 +155,7 @@ md.messages = ({storage: {defaults, state, set}, compilers, mathjax, xhr, webreq
     else if (req.message === 'custom.set') {
       set({custom: req.custom}).then(sendResponse).catch((err) => {
         if (/QUOTA_BYTES_PER_ITEM quota exceeded/.test(err.message)) {
-          sendResponse({error: 'Minified theme exceeded 8KB in size!'})
+          sendResponse({error: chrome.i18n.getMessage('themeTooBig')})
         }
       })
     }
