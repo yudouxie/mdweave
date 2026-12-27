@@ -23,5 +23,6 @@
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。`vendor/` 和 `themes/` 中的第三方文件遵循各自的许可
-（MIT、ISC、Apache-2.0 等），公开发布前需补全第三方许可说明。
+本项目为 MIT，见 [LICENSE](LICENSE)。`vendor/`、`themes/` 等第三方内容遵循各自的许可，
+清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，全文见
+[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)。
