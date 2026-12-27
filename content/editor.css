@@ -1,0 +1,176 @@
+/* ===== 浮窗编辑器 ===== */
+.mv-editor {
+  position: fixed;
+  top: 120px;
+  left: 120px;
+  width: 640px;
+  max-width: calc(100vw - 40px);
+  z-index: 10000;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  background: rgba(30, 30, 30, 0.92);
+  color: #fff;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.mv-editor .mv-editor-header {
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.35);
+  cursor: move;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  user-select: none;
+}
+
+.mv-editor .mv-editor-title {
+  font-size: 13px;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mv-editor .mv-editor-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mv-editor .mv-editor-x {
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0.85;
+  line-height: 1;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.mv-editor .mv-editor-x:hover {
+  opacity: 1;
+}
+
+.mv-editor .mv-editor-body {
+  padding: 10px 12px 12px;
+}
+
+.mv-editor .mv-field {
+  margin-bottom: 10px;
+}
+
+/* Markdown工具栏 */
+.mv-editor .mv-md-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+}
+
+.mv-editor .mv-md-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s, background 0.2s;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.mv-editor .mv-md-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.mv-editor .mv-md-btn:active {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.mv-editor .mv-label {
+  font-size: 12px;
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+
+.mv-editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 10px;
+  outline: none;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* 标题区：小一些 */
+.mv-editor .mv-editor-titletext {
+  height: 54px;
+}
+
+/* 正文区：大一些（章节编辑核心） */
+.mv-editor .mv-editor-bodytext {
+  height: 260px;
+  min-height: 180px;
+}
+
+.mv-editor .mv-editor-hint {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.mv-editor .mv-editor-footer {
+  padding: 10px 12px 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.mv-editor .mv-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.95;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.mv-editor .mv-btn:hover {
+  opacity: 1;
+}
+
+/* 统一灰色按钮样式：重置、关闭 */
+.mv-editor .mv-btn-reset,
+.mv-editor .mv-btn-close {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* PageBreak 按钮：默认灰色，插入后蓝色 */
+.mv-editor .mv-btn-pagebreak {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.mv-editor .mv-btn-pagebreak.mv-on {
+  background: #2d7ff9;
+  color: #fff;
+}

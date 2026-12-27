@@ -1,0 +1,759 @@
+/*---------------------------------------------------------------------------*/
+/*global*/
+
+:root {
+  --toc-width: 300px;  /* TOC宽度可通过JS动态调整 */
+}
+
+html, body {
+  padding: 0 !important; margin: 0 !important;
+  width: auto !important; max-width: 100% !important;
+}
+
+details summary {
+  cursor: pointer;
+}
+
+#_html, #_toc {
+  word-wrap: break-word;
+  visibility: hidden;
+}
+
+/*---------------------------------------------------------------------------*/
+/*print*/
+
+@media print {
+  /*avoid page breaks immediately after these tags*/
+  h1, h2, h3, h4 {
+    break-after: avoid;
+  }
+  /*avoid page breaks within these tags*/
+  pre, blockquote, summary, table, math, svg {
+    break-inside: avoid;
+  }
+  /*hide sidebar*/
+  html body._toc-open { padding-left: 0px !important; }
+  html body._toc-right { padding-right: 0px !important; }
+  #_toc { display: none; }
+  /*fix github themes auto*/
+  body._theme-github .markdown-body { border: 0; padding: 20px; }
+  body._theme-github-dark .markdown-body { border: 0; padding: 20px; }
+  /*wrap long code lines*/
+  pre, pre code, pre[class*=language-], code[class*=language-]
+  {
+    word-wrap: break-word !important;
+    white-space: pre-wrap !important;
+  }
+  /*hide page break visual lines when printing*/
+  .mv-page-break.mv-visible {
+    height: 0 !important;
+    background: transparent !important;
+  }
+  .mv-page-break.mv-visible::before {
+    display: none !important;
+  }
+}
+
+/*---------------------------------------------------------------------------*/
+/*raw markdown view*/
+
+pre#_markdown,
+#_markdown > pre > code {
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+/*---------------------------------------------------------------------------*/
+/*all other themes*/
+
+.markdown-theme {
+  box-sizing: border-box;
+  max-width: 100% !important;
+  padding: 20px !important;
+  margin: 0 auto !important;
+}
+.markdown-theme pre,
+.markdown-theme pre code {
+  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+@media (max-width: 576px) { /*Extra small - none*/
+  .markdown-theme { width: auto !important; }
+}
+@media (min-width: 576px) and (max-width: 768px) { /*Small sm*/
+  .markdown-theme { width: 576px !important; }
+}
+@media (min-width: 768px) and (max-width: 992px) { /*Medium md*/
+  .markdown-theme { width: 768px !important; }
+}
+@media (min-width: 992px) and (max-width: 1200px) { /*Large lg*/
+  .markdown-theme { width: 992px !important; }
+}
+@media (min-width: 1200px) and (max-width: 1400px) { /*Extra large xl*/
+  .markdown-theme { width: 1200px !important; }
+}
+@media (min-width: 1400px) { /*Extra extra large xxl*/
+  .markdown-theme { width: 1400px !important; }
+}
+
+._width-full,
+._width-wide,
+._width-large,
+._width-medium,
+._width-small,
+._width-tiny {
+  box-sizing: border-box;
+  border: none !important;
+  padding: 20px !important;
+  min-width: auto !important;
+  max-width: none !important;
+}
+
+._width-full {
+  width: 100% !important;
+  margin: 0 !important;
+}
+._width-wide {
+  width: 1400px !important;
+}
+._width-large {
+  width: 1200px !important;
+}
+._width-medium {
+  width: 992px !important;
+}
+._width-small {
+  width: 768px !important;
+}
+._width-tiny {
+  width: 576px !important;
+}
+
+/* 当 TOC 显示时，调整内容宽度避免重叠 */
+body._toc-open ._width-full {
+  width: calc(100% - var(--toc-width)) !important;
+  margin-left: 0 !important;
+}
+body._toc-open ._width-wide {
+  width: calc(1400px - var(--toc-width)) !important;
+}
+body._toc-open ._width-large {
+  width: calc(1200px - var(--toc-width)) !important;
+}
+body._toc-open ._width-medium {
+  width: calc(992px - var(--toc-width)) !important;
+}
+body._toc-open ._width-small {
+  width: calc(768px - var(--toc-width)) !important;
+}
+body._toc-open ._width-tiny {
+  width: calc(576px - var(--toc-width)) !important;
+}
+
+/* markdown-theme 的响应式也需要调整 */
+body._toc-open .markdown-theme {
+  max-width: calc(100% - var(--toc-width)) !important;
+}
+
+/*---------------------------------------------------------------------------*/
+/*toc*/
+
+@media (prefers-color-scheme: light) {
+  body {
+    --toc-delimiter: #e1e4e8;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    --toc-delimiter: #30363d;
+  }
+}
+body {
+  display: flex;
+}
+body._toc-open { padding-left: var(--toc-width) !important; }
+body._toc-right { padding-right: var(--toc-width) !important; }
+#_toc {
+  position: fixed;
+  top: 0; bottom: 0; left: 0;
+  width: calc(var(--toc-width) - 1px);  /* -1px留给右边框 */
+  height: 100%;
+  border-right: 1px solid var(--toc-delimiter);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none;  /* 默认隐藏 */
+}
+
+/* TOC 打开时显示 */
+body._toc-open #_toc {
+  display: block;
+}
+#_toc ._ul {
+  /* padding 完全由内联样式控制，不在 CSS 中设置 */
+  margin: 0 !important;
+}
+#_toc ._ul:first-child {
+  padding-top: 15px !important;
+}
+#_toc ._ul:last-child {
+  padding-bottom: 15px !important;
+}
+#_toc ._ul a {
+  border: 0 !important;
+  padding: 5px 10px !important;
+  display: block !important;
+}
+._color-light #_toc {
+  border-right: 1px solid #e1e4e8;
+}
+._color-dark #_toc {
+  border-right: 1px solid #30363d;
+}
+
+/*---------------------------------------------------------------------------*/
+/* TOC 撤销/重做工具栏 */
+
+/* 工具栏容器：sticky吸顶，初始隐藏，由JS控制display */
+#_toc .mv-toc-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 8px 10px;
+  background: inherit;
+  border-bottom: 1px solid var(--toc-delimiter);
+}
+
+/* 按钮行 */
+#_toc .mv-toc-toolbar-inner {
+  display: flex;
+  gap: 8px;
+}
+
+/* 撤销/重做按钮：固定宽度，不随TOC宽度变化 */
+#_toc .mv-toc-btn {
+  flex: 0 0 70px;  /* 固定70px，不伸缩 */
+  cursor: pointer;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1;
+  user-select: none;
+  white-space: nowrap;
+  background: #333;
+  color: #fff;
+  opacity: 0.85;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+#_toc .mv-toc-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#_toc .mv-toc-btn:not(:disabled):hover {
+  opacity: 1;
+}
+
+/*---------------------------------------------------------------------------*/
+/* TOC 宽度调整器 */
+
+#mv-toc-resizer {
+  position: absolute;
+  top: 0;
+  right: -4px;  /* 中心对齐边框 */
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 100;
+  background: transparent;
+  transition: background 0.2s;
+}
+
+#mv-toc-resizer:hover {
+  background: rgba(79, 159, 212, 0.15);
+}
+
+/* 拖动时显示竖线指示 */
+#mv-toc-resizer::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  transition: background 0.2s;
+}
+
+#mv-toc-resizer:hover::after,
+body._resizing-toc #mv-toc-resizer::after {
+  background: rgba(79, 159, 212, 0.6);
+}
+
+/* 拖动时禁止文本选择 */
+body._resizing-toc {
+  user-select: none;
+  cursor: col-resize !important;
+}
+
+body._resizing-toc * {
+  cursor: col-resize !important;
+}
+
+/*---------------------------------------------------------------------------*/
+/*toc with editor - 整合编辑功能的 TOC 样式*/
+
+/* TOC 行作为定位容器 */
+#_toc .mv-toc-line {
+  position: relative;
+  padding-right: 30px !important; /* 为编辑按钮预留空间 */
+}
+
+/* 层级竖线 */
+#_toc .mv-level-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(128, 128, 128, 0.6);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 深色模式下的竖线 */
+._color-dark #_toc .mv-level-line {
+  background: rgba(128, 128, 128, 0.7);
+}
+
+/* 拖拽相关样式 */
+#_toc .mv-toc-draggable {
+  transition: background 0.15s, box-shadow 0.15s, border 0.15s;
+  user-select: none;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  min-height: 30px;  /* 最小高度，确保有足够点击区域 */
+}
+
+#_toc .mv-toc-draggable a {
+  display: inline-block;  /* 不占满整行，留空间给拖拽 */
+  max-width: calc(100% - 40px);  /* 右侧留40px空间 */
+}
+
+#_toc .mv-toc-draggable:hover {
+  background: rgba(128, 128, 128, 0.08);
+}
+
+/* hover时让当前行的竖线更明显 */
+#_toc .mv-toc-draggable:hover .mv-level-line {
+  background: rgba(160, 160, 160, 0.6);
+}
+
+._color-dark #_toc .mv-toc-draggable:hover .mv-level-line {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* 被拖拽的整个块：高亮显示 */
+#_toc .mv-toc-draggable.mv-drag-block {
+  background: rgba(79, 159, 212, 0.12);
+  border-left: 0;
+}
+
+#_toc .mv-toc-draggable.mv-drag-block .mv-level-line {
+  background: rgba(38, 128, 194, 0.4);
+}
+
+/* 被拖拽的主标题：更明显的效果 */
+#_toc .mv-toc-draggable.mv-dragging {
+  opacity: 0.85;
+  background: rgba(79, 159, 212, 0.25);
+  box-shadow: 0 4px 12px rgba(28, 80, 120, 0.25);
+  cursor: grabbing !important;
+  border-left: 0;
+}
+
+#_toc .mv-toc-draggable.mv-dragging .mv-level-line {
+  background: rgba(38, 128, 194, 0.6);
+}
+
+/* 可以放置：绿色指示线，对齐到目标级别 */
+#_toc .mv-toc-draggable.mv-drop-before {
+  margin-top: -2px;
+  position: relative;
+}
+
+#_toc .mv-toc-draggable.mv-drop-before::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: var(--drop-line-indent, 0px);
+  width: 80px;  /* 固定长度短线 */
+  height: 3px;
+  background: #27ae60;
+  pointer-events: none;
+  z-index: 10;
+  border-radius: 2px;
+}
+
+/* 级别提示标签（before位置） */
+#_toc .mv-toc-draggable.mv-drop-before[data-drop-level]::after {
+  content: attr(data-drop-level);
+  position: absolute;
+  top: -20px;
+  left: var(--drop-line-indent, 0px);
+  background: #27ae60;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 11;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+#_toc .mv-toc-draggable.mv-drop-after {
+  margin-bottom: -2px;
+  position: relative;
+}
+
+#_toc .mv-toc-draggable.mv-drop-after::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: var(--drop-line-indent, 0px);
+  width: 80px;  /* 固定长度短线 */
+  height: 3px;
+  background: #27ae60;
+  pointer-events: none;
+  z-index: 10;
+  border-radius: 2px;
+}
+
+/* 级别提示标签（after位置） */
+#_toc .mv-toc-draggable.mv-drop-after[data-drop-level]::before {
+  content: attr(data-drop-level);
+  position: absolute;
+  bottom: -20px;
+  left: var(--drop-line-indent, 0px);
+  background: #27ae60;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 11;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* 禁止放置：红色提示（仅图标，不显示文字reason） */
+#_toc .mv-toc-draggable.mv-drop-forbidden {
+  background: rgba(231, 76, 60, 0.06);
+  position: relative;
+}
+
+/* 非法 drop：线变红（复用 mv-drop-before/mv-drop-after） */
+#_toc .mv-toc-draggable.mv-drop-forbidden.mv-drop-before::before {
+  background: #e74c3c;
+}
+#_toc .mv-toc-draggable.mv-drop-forbidden.mv-drop-after::after {
+  background: #e74c3c;
+}
+
+/* 非法 drop：Hx 标签也改成红 */
+#_toc .mv-toc-draggable.mv-drop-forbidden.mv-drop-before[data-drop-level]::after {
+  background: #e74c3c;
+}
+#_toc .mv-toc-draggable.mv-drop-forbidden.mv-drop-after[data-drop-level]::before {
+  background: #e74c3c;
+}
+
+/* 禁止标：放在每行右侧，不遮挡拖放线与标签 */
+#_toc .mv-toc-draggable.mv-drop-forbidden .mv-toc-line::after {
+  content: "🚫";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 12;
+}
+
+
+#_toc .mv-drag-handle {
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: auto;  /* 改为auto，可以点击 */
+  z-index: 2;  /* 在链接上面 */
+  position: relative;
+  cursor: grab;
+  padding: 5px;  /* 增加点击区域 */
+  margin: -5px;  /* 抵消padding，保持视觉位置 */
+}
+
+#_toc .mv-toc-draggable:hover .mv-drag-handle {
+  opacity: 0.6;
+  pointer-events: auto;
+}
+
+/* 链接和文字要在竖线上面 */
+#_toc .mv-toc-draggable a {
+  position: relative;
+  z-index: 1;
+}
+
+/* ✏️ 编辑按钮：默认隐藏；hover 当前行才显示 */
+#_toc .mv-toc-edit {
+  position: absolute;
+  right: 5px;  /* 使用 right 定位，不受缩进影响 */
+  top: 5px;    /* 固定位置 */
+
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, background 0.15s ease;  /* 移除 transform 动画 */
+  background: rgba(128, 128, 128, 0.25);
+  user-select: none;
+  font-size: 14px;
+  padding: 0;
+  line-height: 20px;
+  text-align: center;
+  z-index: 2;
+}
+
+#_toc .mv-toc-line:hover > .mv-toc-edit {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#_toc .mv-toc-edit:hover {
+  background: rgba(128, 128, 128, 0.45);
+  /* 不使用 transform: scale()，避免位置跳动 */
+}
+
+/*---------------------------------------------------------------------------*/
+/*page break - 分页符样式*/
+
+.mv-page-break {
+  display: block;
+  height: 2px;
+  background: orange;  /* 使用 orange 颜色 */
+  margin: 30px 0;
+  page-break-before: always;
+  position: relative;
+}
+
+.mv-page-break::before {
+  content: '📄 分页';
+  position: absolute;
+  left: 0;
+  top: -10px;
+  font-size: 11px;
+  color: orange;  /* 文字也用 orange */
+  background: white;
+  padding: 0 6px;
+}
+
+body._color-dark .mv-page-break::before {
+  background: #1e1e1e;
+}
+
+/*---------------------------------------------------------------------------*/
+/*scrollbar*/
+
+/*auto*/
+@media (prefers-color-scheme: light) {
+  body {
+    --scrollbar-track: #efefef;
+    --scrollbar-thumb: #d5d5d5;
+    --scrollbar-thumb-hover: #c4c4c4;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    --scrollbar-track: #424242;
+    --scrollbar-thumb: #686868;
+    --scrollbar-thumb-hover: #7b7b7b;
+  }
+}
+::-webkit-scrollbar,
+::-webkit-scrollbar-corner {
+  height: 10px;
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+._color-light::-webkit-scrollbar-track, ._color-light *::-webkit-scrollbar-track {
+  background: #efefef;
+}
+._color-light::-webkit-scrollbar-thumb, ._color-light *::-webkit-scrollbar-thumb {
+  background: #d5d5d5;
+}
+._color-light::-webkit-scrollbar-thumb:hover, ._color-light *::-webkit-scrollbar-thumb:hover {
+  background: #c4c4c4;
+}
+/*dark*/
+._color-dark::-webkit-scrollbar-track, ._color-dark *::-webkit-scrollbar-track {
+  background: #424242;
+}
+._color-dark::-webkit-scrollbar-thumb, ._color-dark *::-webkit-scrollbar-thumb {
+  background: #686868;
+}
+._color-dark::-webkit-scrollbar-thumb:hover, ._color-dark *::-webkit-scrollbar-thumb:hover {
+  background: #7b7b7b;
+}
+
+/*---------------------------------------------------------------------------*/
+/*anchor link*/
+
+/*github theme styles follows*/
+.markdown-theme .octicon {
+  display: inline-block;
+  fill: currentColor;
+  vertical-align: text-bottom;
+  overflow: visible !important;
+}
+
+.markdown-theme .anchor {
+  float: left;
+  padding-right: 4px;
+  margin-left: -20px;
+  line-height: 1;
+}
+
+.markdown-theme .anchor:focus {
+  outline: none;
+}
+
+.markdown-theme h1:hover .anchor .octicon-link:before,
+.markdown-theme h2:hover .anchor .octicon-link:before,
+.markdown-theme h3:hover .anchor .octicon-link:before,
+.markdown-theme h4:hover .anchor .octicon-link:before,
+.markdown-theme h5:hover .anchor .octicon-link:before,
+.markdown-theme h6:hover .anchor .octicon-link:before {
+  width: 16px;
+  height: 16px;
+  content: ' ';
+  display: inline-block;
+  background-color: currentColor;
+  mask-image: url("chrome-extension://__MSG_@@extension_id__/content/anchor.svg");
+}
+@supports (-moz-appearance: none) {
+  .markdown-theme h1:hover .anchor .octicon-link:before,
+  .markdown-theme h2:hover .anchor .octicon-link:before,
+  .markdown-theme h3:hover .anchor .octicon-link:before,
+  .markdown-theme h4:hover .anchor .octicon-link:before,
+  .markdown-theme h5:hover .anchor .octicon-link:before,
+  .markdown-theme h6:hover .anchor .octicon-link:before {
+    mask-image: url("moz-extension://__MSG_@@extension_id__/content/anchor.svg");
+  }
+}
+
+.markdown-theme h1 .octicon-link,
+.markdown-theme h2 .octicon-link,
+.markdown-theme h3 .octicon-link,
+.markdown-theme h4 .octicon-link,
+.markdown-theme h5 .octicon-link,
+.markdown-theme h6 .octicon-link {
+  vertical-align: middle;
+  visibility: hidden;
+}
+
+.markdown-theme h1:hover .anchor,
+.markdown-theme h2:hover .anchor,
+.markdown-theme h3:hover .anchor,
+.markdown-theme h4:hover .anchor,
+.markdown-theme h5:hover .anchor,
+.markdown-theme h6:hover .anchor {
+  text-decoration: none;
+}
+
+.markdown-theme h1:hover .anchor .octicon-link,
+.markdown-theme h2:hover .anchor .octicon-link,
+.markdown-theme h3:hover .anchor .octicon-link,
+.markdown-theme h4:hover .anchor .octicon-link,
+.markdown-theme h5:hover .anchor .octicon-link,
+.markdown-theme h6:hover .anchor .octicon-link {
+  visibility: visible;
+}
+
+/*auto*/
+@media (prefers-color-scheme: light) {
+  .markdown-theme {
+    --anchor: #24292f;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .markdown-theme {
+    --anchor: #c9d1d9;
+  }
+}
+.markdown-theme .octicon-link {
+  color: var(--anchor);
+}
+._color-light .octicon-link {
+  color: #24292f;
+}
+._color-dark .octicon-link {
+  color: #c9d1d9;
+}
+
+/*---------------------------------------------------------------------------*/
+/*misc*/
+
+/*resize*/
+pre:has(> code.mermaid) {
+  resize: vertical;
+}
+/*pan/zoom*/
+.markdown-body code.mermaid,
+.markdown-theme code.mermaid {
+  display: block;
+  height: 100%;
+}
+
+/*mermaid text bold effect*/
+svg[id^=mermaid] text {
+  stroke: none !important;
+}
+
+/*emojione*/
+.emojione {
+  /* Emoji Sizing */
+  font-size: inherit;
+  height: 3ex;
+  width: 3.1ex;
+  min-height: 20px;
+  min-width: 20px;
+
+  /* Inline alignment adjust the margins  */
+  display: inline-block;
+  margin: -.2ex .15em .2ex;
+  line-height: normal;
+  vertical-align: middle;
+}
+img.emojione {
+  /* prevent img stretch */
+  width: auto;
+}

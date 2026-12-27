@@ -1,0 +1,615 @@
+(function () {
+  const MVEditor = (window.MVEditor = window.MVEditor || {})
+
+  let cfg = {
+    getMarkdown: () => '',
+    setMarkdown: () => {},
+    render: () => {},
+    getSavedMarkdown: () => '',
+    setSavedMarkdown: () => {},
+    setDirty: () => {},
+    isEditEnabled: () => true,
+  }
+
+  const editorState = {
+    el: null,
+
+    tocEntryIndex: -1,
+    tocToSectionMap: null,
+    tocMapHash: '',
+
+    sectionIndex: -1,
+    section: null,
+
+    headingId: '',
+
+    lastMdHash: '',
+    cachedIndex: null,
+
+    liveTimer: null,
+    liveDelayMs: 250,
+    liveEnabled: true,
+    lastPreviewMdHash: '',
+
+    openedMd: '',
+    openedTitle: '',
+    openedBody: '',
+    openedSectionLevel: 0,
+
+    // ✅ PageBreak snapshot at editor open time (分页符永远显示)
+    openedPageBreaks: [],
+  }
+
+  function mdHash(md) {
+    let h = 2166136261 >>> 0
+    for (let i = 0; i < md.length; i++) {
+      h ^= md.charCodeAt(i)
+      h = Math.imul(h, 16777619)
+    }
+    return (h >>> 0).toString(16)
+  }
+
+  function normalizeTitle(s) {
+    s = String(s || '')
+    s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    s = s.replace(/[*_~`]+/g, '')
+    s = s.replace(/\s+/g, ' ').trim()
+    return s.toLowerCase()
+  }
+
+  function pbAPI() {
+    return window.MVPageBreak || null
+  }
+
+  function buildIndex(md) {
+    const lines = String(md || '').split('\n')
+    const headings = []
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]
+      const m = /^(#{1,6})\s+(.+?)\s*$/.exec(line)
+      if (m) headings.push({ level: m[1].length, title: m[2], lineIndex: i })
+    }
+
+    const sections = []
+    for (let i = 0; i < headings.length; i++) {
+      const h = headings[i]
+      const start = h.lineIndex
+      let end = lines.length - 1
+      for (let j = i + 1; j < headings.length; j++) {
+        if (headings[j].level <= h.level) { end = headings[j].lineIndex - 1; break }
+      }
+      sections.push({ level: h.level, title: h.title, start, end, headingIndex: i })
+    }
+    return { lines, headings, sections }
+  }
+
+  function getOrBuildIndex(md) {
+    const h = mdHash(md || '')
+    if (editorState.cachedIndex && editorState.lastMdHash === h) return editorState.cachedIndex
+    editorState.lastMdHash = h
+    editorState.cachedIndex = buildIndex(md)
+    return editorState.cachedIndex
+  }
+
+  // ✅ 新 TOC：每个 heading 只有一个 .mv-toc-line，并有 data-level
+  function getTocEntries() {
+    const toc = document.getElementById('_toc')
+    if (!toc) return []
+    const lines = toc.querySelectorAll('.mv-toc-line')
+    const entries = []
+    lines.forEach((div) => {
+      const a = div.querySelector('a[href^="#"]')
+      if (!a) return
+      const lv = parseInt(div.getAttribute('data-level') || '1', 10) || 1
+      const title = (a.textContent || '').trim()
+      entries.push({ div, a, level: Math.max(1, Math.min(6, lv)), title })
+    })
+    return entries
+  }
+
+  function buildTocToSectionMap(md) {
+    const idx = getOrBuildIndex(md)
+    const tocEntries = getTocEntries()
+
+    const secHeads = idx.headings.map((h) => ({
+      level: h.level,
+      titleNorm: normalizeTitle(h.title),
+    }))
+
+    const map = new Array(tocEntries.length).fill(-1)
+
+    let secCursor = 0
+    for (let ti = 0; ti < tocEntries.length; ti++) {
+      const te = tocEntries[ti]
+      const teLevel = te.level || 1
+      const teNorm = normalizeTitle(te.title || '')
+
+      let found = -1
+      for (let si = secCursor; si < secHeads.length; si++) {
+        const sh = secHeads[si]
+        if (sh.level !== teLevel) continue
+        if (sh.titleNorm !== teNorm) continue
+        found = si
+        secCursor = si + 1
+        break
+      }
+
+      if (found < 0) {
+        for (let si = secCursor; si < secHeads.length; si++) {
+          const sh = secHeads[si]
+          if (sh.level !== teLevel) continue
+          if (sh.titleNorm.includes(teNorm) || teNorm.includes(sh.titleNorm)) {
+            found = si
+            secCursor = si + 1
+            break
+          }
+        }
+      }
+
+      map[ti] = found
+    }
+
+    editorState.tocToSectionMap = map
+    editorState.tocMapHash = mdHash(md || '')
+  }
+
+  function ensureTocMap(md) {
+    const h = mdHash(md || '')
+    if (!editorState.tocToSectionMap || editorState.tocMapHash !== h) buildTocToSectionMap(md)
+  }
+
+  function resolveSectionByTocEntryIndex(tocEntryIndex) {
+    const md = cfg.getMarkdown() || ''
+    ensureTocMap(md)
+    const idx = getOrBuildIndex(md)
+
+    const map = editorState.tocToSectionMap || []
+    const si = map[tocEntryIndex]
+    if (typeof si !== 'number' || si < 0 || si >= idx.sections.length) {
+      return { idx, sec: null, sectionIndex: -1 }
+    }
+    return { idx, sec: idx.sections[si], sectionIndex: si }
+  }
+
+  function scrollToHeadingId(headingId) {
+    if (!headingId) return
+    const el = document.getElementById(headingId)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  function extractHeadingTitle(line, level) {
+    const m = new RegExp('^' + '#'.repeat(level) + '\\s+(.+?)\\s*$').exec(line || '')
+    return m ? m[1] : ''
+  }
+
+  function openSectionEditorByTocEntryIndex(tocEntryIndex) {
+    if (!cfg.isEditEnabled()) return
+
+    const md = cfg.getMarkdown() || ''
+    ensureTocMap(md)
+    const tocEntries = getTocEntries()
+    if (!tocEntries.length) return
+
+    const { idx, sec, sectionIndex } = resolveSectionByTocEntryIndex(tocEntryIndex)
+    if (!sec) {
+      alert('Cannot locate section for this TOC item. Try reloading or check headings.')
+      return
+    }
+
+    editorState.tocEntryIndex = tocEntryIndex
+    editorState.sectionIndex = sectionIndex
+    editorState.section = sec
+
+    const a = tocEntries[tocEntryIndex] && tocEntries[tocEntryIndex].a
+    const href = a ? (a.getAttribute('href') || '') : ''
+    editorState.headingId = (href && href.startsWith('#')) ? href.slice(1) : ''
+
+    // snapshot at open time
+    editorState.openedMd = cfg.getMarkdown() || ''
+    editorState.openedSectionLevel = sec.level
+
+    // ✅ snapshot PageBreak at open time (分页符永远显示，不需要 visibility)
+    const api = pbAPI()
+    editorState.openedPageBreaks = api && api.list ? api.list().slice() : []
+
+    const headingLine = idx.lines[sec.start] || ''
+    const bodyLines = idx.lines.slice(sec.start + 1, sec.end + 1)
+    editorState.openedTitle = extractHeadingTitle(headingLine, sec.level) || sec.title || ''
+    editorState.openedBody = bodyLines.join('\n')
+
+    scrollToHeadingId(editorState.headingId)
+    openEditorUI()
+  }
+
+  function ensureEditorEl() {
+    if (editorState.el) return editorState.el
+    const el = document.createElement('div')
+    el.className = 'mv-editor'
+    el.innerHTML = `
+      <div class="mv-editor-header">
+        <div class="mv-editor-title">编辑章节</div>
+        <div class="mv-editor-actions">
+          <button class="mv-close-x" title="Close">×</button>
+        </div>
+      </div>
+      <div class="mv-editor-body">
+        <div class="mv-field">
+          <label class="mv-label">标题</label>
+          <textarea class="mv-editor-titletext" rows="1"></textarea>
+        </div>
+
+        <div class="mv-field">
+          <label class="mv-label">正文（含子标题）</label>
+          <div class="mv-md-toolbar">
+            <button class="mv-md-btn" data-md="h1" title="插入一级标题">H1</button>
+            <button class="mv-md-btn" data-md="h2" title="插入二级标题">H2</button>
+            <button class="mv-md-btn" data-md="h3" title="插入三级标题">H3</button>
+            <button class="mv-md-btn" data-md="bold" title="加粗 **text**">粗体</button>
+            <button class="mv-md-btn" data-md="italic" title="斜体 *text*">斜体</button>
+            <button class="mv-md-btn" data-md="code" title="行内代码">代码</button>
+            <button class="mv-md-btn" data-md="link" title="链接 [text](url)">链接</button>
+            <button class="mv-md-btn" data-md="image" title="图片 ![alt](url)">图片</button>
+            <button class="mv-md-btn" data-md="list" title="无序列表 - item">列表</button>
+            <button class="mv-md-btn" data-md="quote" title="引用 > text">引用</button>
+            <button class="mv-md-btn" data-md="codeblock" title="代码块">代码块</button>
+          </div>
+          <textarea class="mv-editor-bodytext" rows="14"></textarea>
+        </div>
+
+        <div class="mv-editor-hint">
+          实时预览：停止输入 250ms 后自动刷新。分页符仅影响渲染/打印，不写回 Markdown。
+        </div>
+      </div>
+      <div class="mv-editor-footer">
+        <button class="mv-btn mv-btn-pagebreak" title="Toggle page-break before this heading">📄 分页符</button>
+        <button class="mv-btn mv-btn-reset" title="Reset to state when editor opened (includes page breaks)">重置</button>
+        <button class="mv-btn mv-btn-close" title="Close">关闭</button>
+      </div>
+    `
+    document.body.appendChild(el)
+    editorState.el = el
+    return el
+  }
+
+  function mvGetSavedEditorPos() {
+    try {
+      const raw = sessionStorage.getItem('mv_editor_pos')
+      if (!raw) return null
+      const pos = JSON.parse(raw)
+      if (!pos || typeof pos.left !== 'number' || typeof pos.top !== 'number') return null
+      return pos
+    } catch {
+      return null
+    }
+  }
+
+  function mvSaveEditorPos(left, top) {
+    try { sessionStorage.setItem('mv_editor_pos', JSON.stringify({ left, top })) } catch {}
+  }
+
+  function applySavedPos(el) {
+    const pos = mvGetSavedEditorPos()
+    if (!pos) { 
+      // 默认位置：右下角，TOC 按钮左边
+      // TOC 按钮在 right: 20px, bottom: 20px
+      // 编辑框宽度 640px，所以 right = 20px(按钮右边距) + 按钮宽度 + 10px(间隙)
+      // 简化：让编辑框右边对齐按钮左边，留 10px 间隙
+      el.style.right = '80px'  // 大约 TOC 按钮宽度(60px) + 间隙(10px) + 按钮边距(20px) - 10px
+      el.style.bottom = '20px'
+      el.style.left = 'auto'
+      el.style.top = 'auto'
+      return 
+    }
+    el.style.left = pos.left + 'px'
+    el.style.top = pos.top + 'px'
+    el.style.right = 'auto'
+    el.style.bottom = 'auto'
+  }
+
+  function enableDrag(el, handle) {
+    let down = false
+    let sx = 0, sy = 0
+    let ox = 0, oy = 0
+    handle.style.cursor = 'move'
+
+    handle.addEventListener('mousedown', (e) => {
+      down = true
+      sx = e.clientX
+      sy = e.clientY
+      const r = el.getBoundingClientRect()
+      ox = r.left
+      oy = r.top
+      // 拖动时切换到 left/top 定位
+      el.style.right = 'auto'
+      el.style.bottom = 'auto'
+      el.style.left = r.left + 'px'
+      el.style.top = r.top + 'px'
+      e.preventDefault()
+    })
+
+    document.addEventListener('mousemove', (e) => {
+      if (!down) return
+      const dx = e.clientX - sx
+      const dy = e.clientY - sy
+      const left = Math.max(0, ox + dx)
+      const top = Math.max(0, oy + dy)
+      el.style.left = left + 'px'
+      el.style.top = top + 'px'
+    })
+
+    document.addEventListener('mouseup', () => {
+      if (!down) return
+      down = false
+      const r = el.getBoundingClientRect()
+      mvSaveEditorPos(r.left, r.top)
+    })
+  }
+
+  function openEditorUI() {
+    const el = ensureEditorEl()
+    applySavedPos(el)
+
+    const titleTa = el.querySelector('.mv-editor-titletext')
+    const bodyTa = el.querySelector('.mv-editor-bodytext')
+    titleTa.value = editorState.openedTitle || ''
+    bodyTa.value = editorState.openedBody || ''
+
+    if (!el.__bound) {
+      el.__bound = true
+
+      el.querySelector('.mv-close-x').addEventListener('click', () => closeEditor())
+      el.querySelector('.mv-btn-close').addEventListener('click', () => closeEditor())
+      el.querySelector('.mv-btn-reset').addEventListener('click', () => resetToOpened())
+
+      const pbBtn = el.querySelector('.mv-btn-pagebreak')
+      pbBtn.addEventListener('click', () => togglePageBreakForCurrent())
+
+      const onLive = () => scheduleLivePreview()
+      titleTa.addEventListener('input', onLive)
+      bodyTa.addEventListener('input', onLive)
+
+      // Markdown工具栏按钮事件
+      bindMarkdownToolbar(el, bodyTa)
+
+      enableDrag(el, el.querySelector('.mv-editor-header'))
+    }
+
+    el.style.display = 'block'
+    refreshPageBreakButton()
+  }
+
+  function closeEditor() {
+    if (editorState.liveTimer) {
+      clearTimeout(editorState.liveTimer)
+      editorState.liveTimer = null
+    }
+    if (editorState.el) editorState.el.style.display = 'none'
+  }
+
+  function togglePageBreakForCurrent() {
+    const api = pbAPI()
+    if (!api || !api.toggle) return
+    if (!editorState.headingId) return
+    api.toggle(editorState.headingId)
+    refreshPageBreakButton()
+  }
+
+  function refreshPageBreakButton() {
+    if (!editorState.el) return
+    const btn = editorState.el.querySelector('.mv-btn-pagebreak')
+    if (!btn) return
+    const api = pbAPI()
+    const on = api && api.has && editorState.headingId ? api.has(editorState.headingId) : false
+    btn.textContent = on ? '📄 分页符:已插' : '📄 分页符'
+    if (on) {
+      btn.classList.add('mv-on')
+    } else {
+      btn.classList.remove('mv-on')
+    }
+  }
+
+  function scheduleLivePreview() {
+    if (!editorState.liveEnabled) return
+    if (editorState.liveTimer) clearTimeout(editorState.liveTimer)
+    editorState.liveTimer = setTimeout(() => {
+      editorState.liveTimer = null
+      applyEditorToMarkdownAndRender()
+    }, editorState.liveDelayMs)
+  }
+
+  function applyEditorToMarkdownAndRender() {
+    if (!editorState.el) return
+    const md = cfg.getMarkdown() || ''
+    const idx = getOrBuildIndex(md)
+    const sec = editorState.section
+    if (!sec) return
+
+    const titleTa = editorState.el.querySelector('.mv-editor-titletext')
+    const bodyTa = editorState.el.querySelector('.mv-editor-bodytext')
+    const newTitle = (titleTa ? titleTa.value : '').trim()
+    const newBody = (bodyTa ? bodyTa.value : '')
+
+    const lines = idx.lines.slice(0)
+    const headingLine = '#'.repeat(sec.level) + ' ' + (newTitle || extractHeadingTitle(lines[sec.start], sec.level) || sec.title || '')
+
+    const replacement = [headingLine].concat(newBody ? newBody.split('\n') : [])
+    lines.splice(sec.start, sec.end - sec.start + 1, ...replacement)
+
+    const nextMd = lines.join('\n')
+    cfg.setMarkdown(nextMd)
+    cfg.render(nextMd)
+    cfg.setDirty(nextMd !== cfg.getSavedMarkdown())
+
+    editorState.cachedIndex = null
+    editorState.lastMdHash = ''
+    editorState.tocToSectionMap = null
+    editorState.tocMapHash = ''
+    editorState.lastPreviewMdHash = mdHash(nextMd)
+
+    const { sec: nextSec } = resolveSectionByTocEntryIndex(editorState.tocEntryIndex)
+    if (nextSec) editorState.section = nextSec
+  }
+
+  function resetToOpened() {
+    if (!editorState.el) return
+    if (!editorState.openedMd) return
+
+    if (editorState.liveTimer) {
+      clearTimeout(editorState.liveTimer)
+      editorState.liveTimer = null
+    }
+
+    cfg.setMarkdown(editorState.openedMd)
+    cfg.render(editorState.openedMd)
+    cfg.setDirty(editorState.openedMd !== cfg.getSavedMarkdown())
+
+    editorState.cachedIndex = null
+    editorState.lastMdHash = ''
+    editorState.tocToSectionMap = null
+    editorState.tocMapHash = ''
+    editorState.lastPreviewMdHash = mdHash(editorState.openedMd)
+
+    const titleTa = editorState.el.querySelector('.mv-editor-titletext')
+    const bodyTa = editorState.el.querySelector('.mv-editor-bodytext')
+    if (titleTa) titleTa.value = editorState.openedTitle || ''
+    if (bodyTa) bodyTa.value = editorState.openedBody || ''
+
+    // ✅ reset also restores page breaks (分页符永远显示，不需要 visibility 控制)
+    const api = pbAPI()
+    if (api) {
+      if (api.clear && api.toggle) {
+        api.clear()
+        const list = editorState.openedPageBreaks || []
+        for (let i = 0; i < list.length; i++) api.toggle(list[i])
+      }
+    }
+
+    refreshPageBreakButton()
+  }
+
+  // ===== Markdown工具栏：快捷插入语法 =====
+
+  function bindMarkdownToolbar(editorEl, textarea) {
+    const toolbar = editorEl.querySelector('.mv-md-toolbar')
+    if (!toolbar) return
+
+    toolbar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.mv-md-btn')
+      if (!btn) return
+      e.preventDefault()
+
+      const action = btn.getAttribute('data-md')
+      insertMarkdown(textarea, action)
+    })
+  }
+
+  function insertMarkdown(textarea, action) {
+    const start = textarea.selectionStart
+    const end = textarea.selectionEnd
+    const text = textarea.value
+    const selectedText = text.substring(start, end)
+    const hasSelection = start !== end
+
+    let before = ''
+    let after = ''
+    let cursorOffset = 0  // 插入后光标偏移量
+
+    switch (action) {
+      case 'h1':
+        before = '# '
+        after = ''
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'h2':
+        before = '## '
+        after = ''
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'h3':
+        before = '### '
+        after = ''
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'bold':
+        before = '**'
+        after = '**'
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'italic':
+        before = '*'
+        after = '*'
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'code':
+        before = '`'
+        after = '`'
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'link':
+        before = '['
+        after = '](url)'
+        cursorOffset = hasSelection ? after.length - 4 : before.length  // 光标停在url位置
+        break
+      case 'image':
+        before = '!['
+        after = '](url)'
+        cursorOffset = hasSelection ? after.length - 4 : before.length
+        break
+      case 'list':
+        before = '- '
+        after = ''
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'quote':
+        before = '> '
+        after = ''
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      case 'codeblock':
+        before = '```\n'
+        after = '\n```'
+        cursorOffset = hasSelection ? 0 : before.length
+        break
+      default:
+        return
+    }
+
+    const placeholder = hasSelection ? selectedText : ''
+    const newText = text.substring(0, start) + before + placeholder + after + text.substring(end)
+    textarea.value = newText
+
+    // 设置光标位置
+    const newCursorPos = start + before.length + (hasSelection ? selectedText.length + after.length : cursorOffset)
+    textarea.setSelectionRange(newCursorPos, newCursorPos)
+    textarea.focus()
+
+    // 触发input事件以启动实时预览
+    textarea.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+
+  // ---- public ----
+
+  MVEditor.init = function (userCfg) {
+    cfg = Object.assign(cfg, userCfg || {})
+  }
+
+  MVEditor.bind = function () {
+    if (window.__mv_toc_edit_bound) return
+    window.__mv_toc_edit_bound = true
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.mv-toc-edit') : null
+      if (!btn) return
+      e.preventDefault()
+      e.stopPropagation()
+
+      // ✅ 以“按钮列表索引”为准，与 tocEntries 一一对应（每个 heading 一个按钮/一条 mv-toc-line）
+      const allBtns = Array.from(document.querySelectorAll('#_toc .mv-toc-edit'))
+      const tocEntryIndex = allBtns.indexOf(btn)
+      if (tocEntryIndex < 0) return
+
+      openSectionEditorByTocEntryIndex(tocEntryIndex)
+    }, true)
+  }
+})()
