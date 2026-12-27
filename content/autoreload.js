@@ -3,6 +3,7 @@
   var current = ''
 
   var response = (md) => {
+    state.diskMarkdown = md
     if (!current) {
       current = md
     }

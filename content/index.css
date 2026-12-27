@@ -34,7 +34,11 @@ details summary {
   /*hide sidebar*/
   html body._toc-open { padding-left: 0px !important; }
   html body._toc-right { padding-right: 0px !important; }
-  #_toc { display: none; }
+  #_toc { display: none !important; }
+  /*hide floating buttons and editor*/
+  #mv-toc-toggle, #mv-saveas, #mv-save, #mv-undo, #mv-redo, .mv-editor {
+    display: none !important;
+  }
   /*fix github themes auto*/
   body._theme-github .markdown-body { border: 0; padding: 20px; }
   body._theme-github-dark .markdown-body { border: 0; padding: 20px; }

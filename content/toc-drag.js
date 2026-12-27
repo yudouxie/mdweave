@@ -497,8 +497,9 @@
     var headings = []
 
     // 第一步：找出所有标题的位置
+    var inCode = window.MVEditor.codeFenceMask(lines)
     for (var i = 0; i < lines.length; i++) {
-      var match = /^(#{1,6})\s+(.+?)\s*$/.exec(lines[i])
+      var match = !inCode[i] && /^(#{1,6})\s+(.+?)\s*$/.exec(lines[i])
       if (match) {
         headings.push({
           level: match[1].length,
@@ -615,11 +616,12 @@
     if (!separatorStyle.used) return newLines
 
     var result = []
+    var inCode = window.MVEditor.codeFenceMask(newLines)
     var i = 0
 
     while (i < newLines.length) {
       var line = newLines[i]
-      var headingMatch = /^(#{1,6})\s+/.exec(line)
+      var headingMatch = !inCode[i] && /^(#{1,6})\s+/.exec(line)
 
       if (headingMatch) {
         var level = headingMatch[1].length
@@ -643,7 +645,9 @@
           // 如果前面没有水平线，且前面有内容（不是文件开头），就补一个
           var hasContentBefore = result.some(function(l) { return l.trim() !== '' })
           if (!hasSeparator && hasContentBefore) {
-            result.push(separatorStyle.char)
+            // 前面必须有空行，否则“正文 + ---”会被解析成标题
+            if (result[result.length - 1].trim() !== '') result.push('')
+            result.push(separatorStyle.char, '')
           }
         }
       }
@@ -655,52 +659,20 @@
     return result
   }
 
-  // 标准化标题用于匹配
-  function normalizeTitleForMatch(title) {
-    var decoded = String(title || '')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-
-    return decoded
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/[*_~`]+/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase()
-  }
-
-  // 根据标题和级别找到对应的section
-  function findSectionByTitleAndLevel(sections, title, level) {
-    var titleNorm = normalizeTitleForMatch(title)
-
-    for (var i = 0; i < sections.length; i++) {
-      var sec = sections[i]
-      var secTitleNorm = normalizeTitleForMatch(sec.title)
-      if (secTitleNorm === titleNorm && sec.level === level) {
-        return sec
-      }
-    }
-
-    // 宽松匹配
-    for (var i = 0; i < sections.length; i++) {
-      var sec = sections[i]
-      var secTitleNorm = normalizeTitleForMatch(sec.title)
-      if (secTitleNorm === titleNorm) {
-        return sec
-      }
-    }
-
-    return null
+  // 根据目录条目的位置（而不是标题文字）找到对应的section，避免同名标题混淆
+  function findSectionByTocItem(sections, md, itemEl) {
+    var items = Array.from(dragState.tocEl.querySelectorAll('.mv-toc-line'))
+    var i = window.MVEditor.mapTocToHeadings(md)[items.indexOf(itemEl)]
+    return i >= 0 ? sections[i] : null
   }
 
   // 调整章节内所有标题的级别
   function adjustHeadingLevels(contentLines, levelDiff) {
     var result = []
+    var inCode = window.MVEditor.codeFenceMask(contentLines)
     for (var i = 0; i < contentLines.length; i++) {
       var line = contentLines[i]
-      var match = /^(#{1,6})(\s+.+)$/.exec(line)
+      var match = !inCode[i] && /^(#{1,6})(\s+.+)$/.exec(line)
 
       if (match) {
         var oldHashCount = match[1].length
@@ -712,6 +684,14 @@
       }
     }
     return result
+  }
+
+  // 拼接各部分，保证接缝处有空行
+  function joinParts(parts) {
+    return parts.reduce(function (out, part) {
+      if (out.length && part.length && out[out.length - 1].trim() !== '' && part[0].trim() !== '') out.push('')
+      return out.concat(part)
+    }, [])
   }
 
   // 核心：剪切-粘贴方式重排MD
@@ -729,35 +709,24 @@
     var draggedSectionEnd = null
 
     var firstItem = draggedBlockInfo.items[0]
-    draggedSection = findSectionByTitleAndLevel(sections, firstItem.title, firstItem.level)
+    draggedSection = findSectionByTocItem(sections, md, firstItem.element)
 
     if (!draggedSection) {
       console.warn('⚠️ Cannot find dragged section:', firstItem.title)
       return md
     }
 
-    // 找到被拖动块的结束位置（包含所有子标题）
-    var maxEnd = draggedSection.end
-    for (var i = 0; i < draggedBlockInfo.items.length; i++) {
-      var item = draggedBlockInfo.items[i]
-      var sec = findSectionByTitleAndLevel(sections, item.title, item.level)
-      if (sec && sec.end > maxEnd) {
-        maxEnd = sec.end
-      }
-    }
-    draggedSectionEnd = maxEnd
+    // section.end 已包含所有子标题
+    draggedSectionEnd = draggedSection.end
 
     // 计算被拖动块的原始级别
     var draggedBlockOriginalLevel = firstItem.level
 
     // 找到目标位置对应的章节
-    var targetLink = targetEl.querySelector('a[href^="#"]')
-    var targetTitle = targetLink ? targetLink.textContent.trim() : ''
-    var targetLevel = parseInt(targetEl.getAttribute('data-level'), 10)
-    var targetSection = findSectionByTitleAndLevel(sections, targetTitle, targetLevel)
+    var targetSection = findSectionByTocItem(sections, md, targetEl)
 
     if (!targetSection) {
-      console.warn('⚠️ Cannot find target section:', targetTitle)
+      console.warn('⚠️ Cannot find target section:', targetEl.textContent)
       return md
     }
 
@@ -792,10 +761,7 @@
       var partB = lines.slice(insertAfterLine + 1, draggedStart)  // 中间（不含被拖动块）
       var partC = lines.slice(draggedEnd + 1)              // 被拖动块之后
 
-      if (partA.length > 0) newLines = newLines.concat(partA)
-      newLines = newLines.concat(draggedContent)
-      if (partB.length > 0) newLines = newLines.concat(partB)
-      if (partC.length > 0) newLines = newLines.concat(partC)
+      newLines = joinParts([partA, draggedContent, partB, partC])
 
     } else {
       // ===== 向下移动 =====
@@ -805,10 +771,7 @@
       var partB = lines.slice(draggedEnd + 1, insertAfterLine + 1) // 中间（不含被拖动块）
       var partC = lines.slice(insertAfterLine + 1)          // 插入点之后
 
-      if (partA.length > 0) newLines = newLines.concat(partA)
-      if (partB.length > 0) newLines = newLines.concat(partB)
-      newLines = newLines.concat(draggedContent)
-      if (partC.length > 0) newLines = newLines.concat(partC)
+      newLines = joinParts([partA, partB, draggedContent, partC])
     }
 
     // 修复水平线：补全因移动而缺失的分隔符
@@ -818,62 +781,12 @@
     return newLines.join('\n')
   }
 
-  // ===== DOM移动并更新级别 =====
+  // ===== 执行放置 =====
 
   function performDrop(targetEl, position, targetDepth) {
     if (!dragState.tocEl || !dragState.originalMd) return
 
-    // 计算级别调整量
-    var oldLevel = parseInt(dragState.draggedBlock[0].getAttribute('data-level'), 10)
-    var levelDiff = targetDepth - oldLevel
-
-    // 第一步：移动DOM
-    var fragment = document.createDocumentFragment()
-    for (var i = 0; i < dragState.draggedBlock.length; i++) {
-      fragment.appendChild(dragState.draggedBlock[i])
-    }
-
-    var referenceNode = null
-    if (position === 'before') {
-      referenceNode = targetEl
-    } else {
-      referenceNode = targetEl.nextElementSibling
-    }
-
-    dragState.tocEl.insertBefore(fragment, referenceNode)
-
-    // 第二步：更新被拖拽块的级别
-    for (var j = 0; j < dragState.draggedBlock.length; j++) {
-      var item = dragState.draggedBlock[j]
-      var currentLevel = parseInt(item.getAttribute('data-level'), 10)
-      var newLevel = currentLevel + levelDiff
-
-      item.setAttribute('data-level', newLevel)
-      item.setAttribute('data-original-level', newLevel)
-
-      var newIndent = (newLevel - 1) * 16
-      item.style.paddingLeft = newIndent + 'px'
-
-      var oldLines = item.querySelectorAll('.mv-level-line')
-      for (var k = 0; k < oldLines.length; k++) {
-        oldLines[k].remove()
-      }
-
-      for (var m = 1; m < newLevel; m++) {
-        var line = document.createElement('span')
-        line.className = 'mv-level-line'
-        line.style.left = ((m - 1) * 16 + 8) + 'px'
-        item.insertBefore(line, item.firstChild)
-      }
-
-      var handle = item.querySelector('.mv-drag-handle')
-      if (handle) {
-        var handleLeft = newIndent > 0 ? (newIndent - 12) : 2
-        handle.style.left = handleLeft + 'px'
-      }
-    }
-
-    // 第三步：重排MD文件（使用剪切-粘贴方式）
+    // 只重排MD，目录由重新渲染生成（手动移动DOM会在同名章节互换时与渲染结果错位）
     var currentMd = dragState.originalMd
     var newMd = reorderMarkdownByCutPaste(
       currentMd,

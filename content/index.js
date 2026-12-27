@@ -211,6 +211,8 @@ var state = {
   toc: '',
 
   savedMarkdown: '',
+  diskMarkdown: '',   // 磁盘上原文件的内容，写回前用于核对
+  fileHandle: null,
   dirty: false,
 
   editEnabled: true,
@@ -283,18 +285,63 @@ function downloadMarkdown (content) {
   setTimeout(() => URL.revokeObjectURL(a.href), 0)
 }
 
+// ===== 写回原文件（File System Access API；不可用时只保留“另存为”）=====
+function canSaveInPlace () {
+  return location.protocol === 'file:' && typeof window.showOpenFilePicker === 'function'
+}
+
+function toLF (s) {
+  return String(s || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+}
+
+async function saveInPlace () {
+  var md = state.markdown || ''
+  try {
+    var handle = state.fileHandle
+    if (!handle) {
+      // 用“打开”而不是“保存”对话框：后者会先清空所选文件
+      handle = (await window.showOpenFilePicker({ id: 'mv-save' }))[0]
+    }
+    if (await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') return
+
+    var original = new TextDecoder('utf-8', { ignoreBOM: true })
+      .decode(await (await handle.getFile()).arrayBuffer())
+    if (toLF(original) !== toLF(state.diskMarkdown) &&
+        !confirm('“' + handle.name + '” 的内容与打开本页时不一致（选错文件、已被其他程序修改，或不是 UTF-8 编码）。\n\n仍要覆盖它吗？')) return
+
+    // 保留原文件的 BOM 和换行符
+    var out = toLF(md)
+    if (/\r\n/.test(original)) out = out.replace(/\n/g, '\r\n')
+    if (original.charCodeAt(0) === 0xFEFF) out = '\uFEFF' + out
+
+    var writable = await handle.createWritable()
+    await writable.write(out)
+    await writable.close()
+
+    state.fileHandle = handle
+    state.diskMarkdown = md
+    state.savedMarkdown = md
+    setDirty(state.markdown !== md)
+  } catch (err) {
+    if (err && err.name === 'AbortError') return   // 用户取消
+    console.error(err)
+    alert('保存失败：' + (err && err.message || err) + '\n\n可以改用“另存为”。')
+  }
+}
+
 function setDirty (isDirty) {
   state.dirty = !!isDirty
   updateSaveButtonUI()
 }
 
 function updateSaveButtonUI () {
-  var btn = document.getElementById('mv-saveas')
-  if (!btn) return
-  btn.style.display = 'block'
-  btn.disabled = false
-  btn.style.background = state.dirty ? '#2ecc71' : '#444'
-  btn.style.opacity = state.dirty ? '1' : '0.85'
+  ;['mv-saveas', 'mv-save'].forEach(function (id) {
+    var btn = document.getElementById(id)
+    if (!btn) return
+    btn.disabled = false
+    btn.style.background = state.dirty ? '#2ecc71' : '#444'
+    btn.style.opacity = state.dirty ? '1' : '0.85'
+  })
 }
 
 // 更新撤销/重做按钮的可用状态
@@ -324,7 +371,7 @@ function updateUndoRedoUI () {
 
 // ✅ 同宽（用 offsetWidth，不受 transform 影响）
 function syncFloatingButtonWidths () {
-  var ids = ['mv-toc-toggle', 'mv-saveas']  // 撤销/重做在TOC内部，不参与右下角同步
+  var ids = ['mv-toc-toggle', 'mv-saveas', 'mv-save']  // 撤销/重做在TOC内部，不参与右下角同步
   var els = ids.map(function (id) { return document.getElementById(id) }).filter(Boolean)
   if (!els.length) return
 
@@ -515,6 +562,18 @@ function initFloatingButtons() {
       document.body.appendChild(saveBtn)
     }
 
+    // 右下角：保存（写回原文件）
+    if (canSaveInPlace() && !document.getElementById('mv-save')) {
+      var writeBtn = document.createElement('button')
+      writeBtn.id = 'mv-save'
+      writeBtn.textContent = '保存'
+      writeBtn.title = '写回原文件（首次需要选择该文件并授权）'
+      writeBtn.style.cssText = document.getElementById('mv-saveas').style.cssText
+      writeBtn.style.bottom = '100px'
+      writeBtn.onclick = saveInPlace
+      document.body.appendChild(writeBtn)
+    }
+
     // 右下角：撤销按钮（初始隐藏，有拖拽历史后才显示）
     if (!document.getElementById('mv-undo')) {
       var undoBtn = document.createElement('button')
@@ -523,7 +582,7 @@ function initFloatingButtons() {
       undoBtn.title = '撤销拖拽 (Ctrl+Z)'
       Object.assign(undoBtn.style, {
         position: 'fixed',
-        bottom: '100px',
+        bottom: canSaveInPlace() ? '140px' : '100px',
         right: '20px',
         zIndex: '9999',
         padding: '6px 10px',
@@ -559,7 +618,7 @@ function initFloatingButtons() {
       redoBtn.title = '重做拖拽 (Ctrl+Shift+Z)'
       Object.assign(redoBtn.style, {
         position: 'fixed',
-        bottom: '140px',
+        bottom: canSaveInPlace() ? '180px' : '140px',
         right: '20px',
         zIndex: '9999',
         padding: '6px 10px',
@@ -704,6 +763,7 @@ function mount () {
   favicon()
 
   state.savedMarkdown = md
+  state.diskMarkdown = md
   setDirty(false)
 
   initEditorFromPopup()

@@ -33,13 +33,13 @@
   text-overflow: ellipsis;
 }
 
-.mv-editor .mv-editor-header-actions {
+.mv-editor .mv-editor-actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.mv-editor .mv-editor-x {
+.mv-editor .mv-close-x {
   border: none;
   background: transparent;
   color: #fff;
@@ -52,7 +52,7 @@
   height: 24px;
 }
 
-.mv-editor .mv-editor-x:hover {
+.mv-editor .mv-close-x:hover {
   opacity: 1;
 }
 

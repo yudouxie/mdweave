@@ -35,6 +35,7 @@
     openedTitle: '',
     openedBody: '',
     openedSectionLevel: 0,
+    openedSection: null,
 
     // ✅ PageBreak snapshot at editor open time (分页符永远显示)
     openedPageBreaks: [],
@@ -51,6 +52,7 @@
 
   function normalizeTitle(s) {
     s = String(s || '')
+    s = s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
     s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     s = s.replace(/[*_~`]+/g, '')
     s = s.replace(/\s+/g, ' ').trim()
@@ -61,10 +63,51 @@
     return window.MVPageBreak || null
   }
 
+  // 标记处于围栏代码块（``` / ~~~，含列表内的）中的行，这些行里的 # 不是标题
+  function codeFenceMask(lines) {
+    const mask = new Array(lines.length).fill(false)
+    const lists = []   // 当前所在各级列表项的内容缩进
+    let fence = null   // { ch, len, base }
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i].replace(/^[ \t]+/, (s) => s.replace(/\t/g, '    '))
+      if (!line.trim()) { mask[i] = !!fence; continue }
+      let indent = line.length - line.trimStart().length
+
+      if (fence) {
+        if (indent >= fence.base) {
+          mask[i] = true
+          const c = /^(`{3,}|~{3,})\s*$/.exec(line.trimStart())
+          if (c && c[1][0] === fence.ch && c[1].length >= fence.len && indent - fence.base <= 3) fence = null
+          continue
+        }
+        fence = null   // 缩进退出了列表项，代码块随之结束
+      }
+
+      while (lists.length && lists[lists.length - 1] > indent) lists.pop()
+      let m
+      while ((m = /^(\s*(?:[-*+]|\d{1,9}[.)])\s+)(?=\S)/.exec(line))) {
+        lists.push(m[1].length)
+        line = ' '.repeat(m[1].length) + line.slice(m[1].length)
+        indent = m[1].length
+      }
+
+      const base = lists.length ? lists[lists.length - 1] : 0
+      const o = /^(`{3,}(?=[^`]*$)|~{3,})/.exec(line.trimStart())
+      if (o && indent - base <= 3) {
+        fence = { ch: o[1][0], len: o[1].length, base }
+        mask[i] = true
+      }
+    }
+    return mask
+  }
+  MVEditor.codeFenceMask = codeFenceMask
+
   function buildIndex(md) {
     const lines = String(md || '').split('\n')
     const headings = []
+    const inCode = codeFenceMask(lines)
     for (let i = 0; i < lines.length; i++) {
+      if (inCode[i]) continue
       const line = lines[i]
       const m = /^(#{1,6})\s+(.+?)\s*$/.exec(line)
       if (m) headings.push({ level: m[1].length, title: m[2], lineIndex: i })
@@ -107,9 +150,16 @@
     return entries
   }
 
-  function buildTocToSectionMap(md) {
+  // 目录第 i 项 -> Markdown 中第几个标题（找不到为 -1）。按顺序对应，同名标题不会混淆
+  function mapTocToHeadings(md) {
     const idx = getOrBuildIndex(md)
     const tocEntries = getTocEntries()
+
+    // 数量和级别完全一致时直接一一对应
+    if (tocEntries.length === idx.headings.length &&
+        tocEntries.every((te, i) => te.level === idx.headings[i].level)) {
+      return tocEntries.map((_, i) => i)
+    }
 
     const secHeads = idx.headings.map((h) => ({
       level: h.level,
@@ -149,7 +199,12 @@
       map[ti] = found
     }
 
-    editorState.tocToSectionMap = map
+    return map
+  }
+  MVEditor.mapTocToHeadings = mapTocToHeadings
+
+  function buildTocToSectionMap(md) {
+    editorState.tocToSectionMap = mapTocToHeadings(md)
     editorState.tocMapHash = mdHash(md || '')
   }
 
@@ -208,6 +263,7 @@
     // snapshot at open time
     editorState.openedMd = cfg.getMarkdown() || ''
     editorState.openedSectionLevel = sec.level
+    editorState.openedSection = sec
 
     // ✅ snapshot PageBreak at open time (分页符永远显示，不需要 visibility)
     const api = pbAPI()
@@ -447,8 +503,10 @@
     editorState.tocMapHash = ''
     editorState.lastPreviewMdHash = mdHash(nextMd)
 
-    const { sec: nextSec } = resolveSectionByTocEntryIndex(editorState.tocEntryIndex)
-    if (nextSec) editorState.section = nextSec
+    // 直接按写入的行数更新范围，不重新解析：
+    // 否则输入到一半的 ``` 会把后面的章节算进来，下次输入就会覆盖掉它们
+    const written = replacement.join('\n').split('\n').length
+    editorState.section = Object.assign({}, sec, { end: sec.start + written - 1 })
   }
 
   function resetToOpened() {
@@ -460,6 +518,7 @@
       editorState.liveTimer = null
     }
 
+    editorState.section = editorState.openedSection
     cfg.setMarkdown(editorState.openedMd)
     cfg.render(editorState.openedMd)
     cfg.setDirty(editorState.openedMd !== cfg.getSavedMarkdown())
